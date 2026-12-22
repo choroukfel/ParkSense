@@ -24,12 +24,14 @@ minimum de 5 capteurs actifs par zone, noms du modèle et de l'expérience MLflo
 **Membre 3**
 - Les jobs à enchaîner dans le DAG : `parksense.jobs.load_history`, `parksense.jobs.bronze_to_silver`
   (code retour non nul si Great Expectations refuse le lot), puis ceux du Membre 2.
+- Prévoir dans le DAG un rafraîchissement de la météo (service `reference`), sinon elle s'arrête 2 jours après le dernier.
 - Ne pas lancer `stream_bronze --once` pendant que le service `bronze-stream` tourne : ils partagent le même checkpoint.
 - Base `serving` : schémas `gold`, `silver`, `restricted` et rôles `ps_analyst`, `ps_engineer` déjà créés avec leurs droits.
 - Métriques exposées sur `bronze-stream:9108` : `parksense_bronze_rows_total`, `parksense_bronze_lag_messages`,
   `parksense_bronze_last_batch_timestamp_seconds`, `parksense_sensor_last_status_change_timestamp_seconds`.
 - La plaque en clair existe dans PostgreSQL, dans le topic `parking.fines.cdc` (compacté, 7 jours) et dans
-  `bronze/fines_cdc`. Le droit à l'effacement doit traiter les trois, plus `silver/fines` par le hash.
+  `bronze/fines_cdc`. Le droit à l'effacement doit traiter les trois, plus `silver/fines` et
+  `silver/quarantine_fines` par le hash, puis un VACUUM.
 - Perdre `PII_SALT` empêche de retrouver une plaque dans Silver, donc de l'effacer.
 
 ## Travailler à trois

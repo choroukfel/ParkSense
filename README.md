@@ -24,7 +24,7 @@ git clone https://github.com/choroukfel/ParkSense.git
 cd ParkSense
 python scripts/init_env.py        # crée .env avec des secrets aléatoires
 docker compose build              # long la première fois : ~1,5 Go à télécharger
-docker compose up -d              # Kafka, PostgreSQL, Connect, NiFi, Bronze en continu, données simulées
+docker compose up -d              # socle : Kafka, PostgreSQL, Connect, NiFi, Bronze en continu, données simulées
 docker compose run --rm batch     # historique -> Bronze -> Great Expectations -> Silver
 ```
 
@@ -33,6 +33,9 @@ voir [docker/certs](docker/certs/README.md).
 
 Au volume complet (153 millions de relevés, 1 million d'amendes), le premier `batch` prend environ 25 minutes sur un
 portable de 16 Go. Les suivants ne traitent que les nouveautés, en 2 à 3 minutes.
+
+Pour que `docker compose up -d` lance **toute** la plateforme, Airflow, MLflow, Superset et Grafana compris, décommenter
+`COMPOSE_PROFILES` dans `.env`.
 
 Poste modeste ou essai rapide : dans `.env`, mettre `HISTORY_DAYS=14` et `FINES_ROWS=100000` avant le premier démarrage.
 
@@ -57,10 +60,11 @@ Poste modeste ou essai rapide : dans `.env`, mettre `HISTORY_DAYS=14` et `FINES_
 - **Bronze** garde le message tel que reçu, avec son topic, sa partition, son offset, sa source et son heure d'arrivée.
   Le checkpoint Spark et les transactions Delta garantissent ni perte ni doublon après un redémarrage.
 - **Great Expectations** contrôle chaque lot à l'entrée de Silver : statut, coordonnées dans Melbourne, horodatage non
-  futur, place connue, unicité (place, horodatage), montant positif. Au-delà de 5 % de lignes en faute sur une règle,
+  futur, place connue, unicité (place, horodatage), montant positif. Au-delà de 5 % de lignes en faute sur une règle (hors doublons),
   le lot entier est refusé et le job s'arrête. Après lecture du rapport, on peut l'accepter :
   `docker compose run --rm -e QUALITY_GATE=warn batch`.
-- **Quarantaine** : une ligne rejetée n'est jamais perdue, elle part dans `quarantine_*` avec ses motifs.
+- **Quarantaine** : une ligne rejetée n'est jamais perdue, elle part dans `quarantine_*` avec ses motifs, y compris un
+  relevé reçu une seconde fois.
 - **Silver** : types corrects, restriction en vigueur à l'heure du relevé, plaques et matricules pseudonymisés
   (SHA-256 salé).
 
@@ -72,6 +76,8 @@ docker compose run --rm replay --minutes 120 --speed 10 --no-follow        # 2 h
 docker compose run --rm batch python -m parksense.jobs.generate_fines --live 30   # montre le CDC en direct
 docker compose run --rm batch python -m parksense.jobs.check_pipeline      # contrôle de bout en bout
 docker compose run --rm batch python -m pytest tests -q                    # tests unitaires
+docker compose run --rm reference                                          # rafraîchit météo et référentiels, puis les renvoie dans Kafka
+bash tests/integration/run.sh                                              # tous les scénarios, panne et refus compris (Git Bash)
 docker compose down                                                        # arrête, garde les données
 docker compose down -v                                                     # efface aussi TOUTES les données
 ```
@@ -109,7 +115,7 @@ changement d'état datait de 63 heures. La fraîcheur se mesure donc sur `status
 docker-compose.yml        services communs, avec un profil par partie
 docker/                   images (plateforme Spark, Connect, NiFi, Airflow, Superset)
 infra/                    topics Kafka, Debezium, bases et rôles PostgreSQL, Prometheus, Grafana
-data/reference/           référentiels réels, régénérables avec parksense.jobs.prepare_reference
+data/reference/           référentiels réels, régénérables avec le service `reference`
 src/parksense/            code Python : quality.py (règles), silver.py (transformations), jobs/ (exécutables)
 tests/                    tests unitaires
 docs/                     guide de l'équipe et contrat de données

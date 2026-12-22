@@ -44,10 +44,13 @@ Message de `parking.sensors.raw` :
 **Règle à respecter partout** : filtrer `is_active_sensor` avant de calculer un taux d'occupation. Près de la moitié
 des capteurs de la ville sont dormants (3 010 sur 6 324) ; les compter fausserait les taux.
 
+Conséquence du gel du flux public (dernier changement le 14/12/2026) : plus de 7 jours après, **tous** les relevés de
+`source = 'melbourne_api'` sont inactifs. Aucun taux ni aucune prévision ne doit en sortir : utiliser le rejeu.
+
 ### `fines` : dernier état valide de chaque amende
 
 `fine_id`, `plate_hash`, `officer_hash`, `kerbside_id`, `zone_id`, `street`, `issued_at`, `offence`, `amount_aud`,
-`lsn`, `_ingested_at`. Les mises à jour et suppressions de PostgreSQL sont appliquées.
+`lsn`, `_source`, `_ingested_at`. Les mises à jour et suppressions de PostgreSQL sont appliquées.
 `plate_hash` et `officer_hash` restent des **données personnelles pseudonymisées** : pas de publication ligne à ligne en Gold.
 
 ### Référentiels
@@ -57,13 +60,17 @@ des capteurs de la ville sont dormants (3 010 sur 6 324) ; les compter fausserai
 | `dim_bay` | `kerbside_id` | `lat`, `lon`, `zone_id`, `street` |
 | `dim_zone` | `zone_id` | `street`, `area` (quartier), `lat`, `lon`, `bay_count`, `km_to_cbd` |
 | `dim_restriction` | zone + plage | règles telles qu'affichées sur les panneaux |
-| `dim_zone_restriction_hour` | `zone_id`, `dow`, `hour` | `restriction_code`, `restriction_type`, `max_stay_minutes`, `tariff_aud_h` |
+| `dim_zone_restriction_hour` (calculée) | `zone_id`, `dow`, `hour` | `restriction_code`, `restriction_type`, `max_stay_minutes`, `tariff_aud_h` |
 | `dim_calendar` | `date` (locale) | `is_holiday`, `holiday_name`, `event` |
 | `dim_weather` | `hour_utc` | `temperature_c`, `rain_mm` (prévisions à 2 jours incluses) |
+
+Ces tables portent aussi `_source` et `_ingested_at`. La météo n'est connue que 2 jours à l'avance :
+`docker compose run --rm reference` la rafraîchit, puis `bronze_to_silver references` met Silver à jour.
 
 ### Qualité
 
 - `quarantine_sensors`, `quarantine_fines` : lignes rejetées, avec `reject_reasons` (liste) et `batch`.
+  Le motif `deja_en_silver` désigne un relevé reçu une seconde fois dans un lot ultérieur : la première version fait foi.
 - `quality_runs` : une ligne par lot contrôlé (`total`, `valid`, `rejected`, `reasons`, `gate_passed`).
 
 ## Lire une table

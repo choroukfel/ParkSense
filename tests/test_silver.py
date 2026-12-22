@@ -60,6 +60,7 @@ def test_great_expectations_refuse_un_lot_casse(spark, bays, tmp_path, monkeypat
     report = q.validate(tag(broken), q.SENSOR_RULES, "capteurs", "casse")
     assert not report["success"] and any("status" in f for f in report["failed"])
     assert list(tmp_path.rglob("index.html"))
+    assert q.validate(tag(good * 3), q.SENSOR_RULES, "capteurs", "rejeu")["success"]      # rejeu relancé : pas de blocage
 
 
 def test_conformite_restriction_et_capteur_dormant(spark, bays):

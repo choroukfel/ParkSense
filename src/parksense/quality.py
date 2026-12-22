@@ -4,9 +4,11 @@ Chaque règle est définie UNE fois et sert deux fois :
   - son prédicat SQL trie les lignes : valides -> Silver, rejetées -> quarantaine avec les motifs ;
   - son expectation Great Expectations juge le lot entier et alimente le rapport HTML.
 Un lot dont plus de 5 % des lignes violent une règle est refusé en bloc : la source est cassée, pas la donnée.
+Seule exception, les doublons : relancer un rejeu en produit beaucoup sans que rien soit cassé. Ils sont comptés dans
+le rapport et mis en quarantaine un par un, mais ne bloquent pas le lot.
 """
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 
 from pyspark.sql import DataFrame, Window
@@ -29,11 +31,12 @@ class Rule:
     predicate: str               # vrai = ligne conforme ; NULL compte comme un rejet
     expectation: str
     kwargs: tuple
+    tolerance: float = TOLERANCE # part minimale de lignes conformes pour accepter le lot
 
     def gx(self):
         os.environ["GX_ANALYTICS_ENABLED"] = "false"
         import great_expectations.expectations as gxe
-        return getattr(gxe, self.expectation)(**dict(self.kwargs), mostly=TOLERANCE)
+        return getattr(gxe, self.expectation)(**dict(self.kwargs), mostly=self.tolerance)
 
 
 def between(name: str, column: str, low, high) -> Rule:
@@ -57,7 +60,7 @@ def unique(columns: tuple) -> Rule:
 
     ExpectCompoundColumnsToBeUnique ferait le même contrôle, mais en retriant tout le lot une seconde fois.
     """
-    return in_set("doublon", "_rank", (1,))
+    return replace(in_set("doublon", "_rank", (1,)), tolerance=0.0)
 
 
 SENSOR_RULES = [
