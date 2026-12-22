@@ -14,6 +14,7 @@ Projet EMSI, module Processus Décisionnel Big Data. Architecture Lambda, lakeho
 | DAG Airflow, dashboards, catalogue, RGPD | Membre 3 | à faire (services prêts dans le compose) |
 
 À lire avant de coder : [guide de l'équipe](docs/GUIDE_EQUIPE.md) et [contrat de données](docs/CONTRAT_DE_DONNEES.md).
+Vérification exigence par exigence : [conformité de la partie Membre 1](docs/CONFORMITE_MEMBRE1.md).
 
 ## Démarrer
 
