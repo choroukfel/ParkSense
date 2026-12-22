@@ -42,11 +42,12 @@ def references(spark: SparkSession) -> None:
     for name, (target, keys, ddl) in REFERENCE_SCHEMAS.items():
         first = ddl.split()[0]
         lines = bronze.filter((F.col("topic") == f"parking.reference.{name}") & ~F.col("value").startswith(first + ","))
-        parsed = lines.select(F.from_csv("value", ddl).alias("r"), "offset", "_ingested_at")
+        parsed = lines.select(F.from_csv("value", ddl).alias("r"), "offset", "_source", "_ingested_at")
         # Un fichier relu ajoute des lignes en Bronze : la version la plus récente de chaque clé l'emporte
         latest = (parsed.groupBy(*[F.col(f"r.{k}").alias(k) for k in keys])
-                  .agg(F.max_by("r", "offset").alias("r"), F.max("_ingested_at").alias("_ingested_at"))
-                  .select("r.*", "_ingested_at").na.drop(subset=keys))
+                  .agg(F.max_by("r", "offset").alias("r"), F.max("_source").alias("_source"),
+                       F.max("_ingested_at").alias("_ingested_at"))
+                  .select("r.*", "_source", "_ingested_at").na.drop(subset=keys))
         sp.overwrite(latest.coalesce(1), table("silver", target))
         print(f"  {target:16s} {sp.read(spark, table('silver', target)).count():>6} lignes")
     rules = [r.asDict() for r in sp.read(spark, table("silver", "dim_restriction")).collect()]
@@ -126,11 +127,18 @@ def sensors(spark: SparkSession) -> None:
             tagged = tagged.persist(StorageLevel.DISK_ONLY)
             try:
                 valid, rejected = gate(spark, tagged, q.SENSOR_RULES, "capteurs", batch)
-                quarantine(rejected, "quarantine_sensors", f"q-{source}", batch_id, batch)
+                quarantine(rejected, "quarantine_sensors", f"quarantaine-{source}", batch_id, batch)
                 clean = s.conform_sensors(valid, grid)
                 if merge and sp.exists(spark, target):
-                    # Le même relevé peut revenir (renvoi NiFi, rejeu relancé) : inséré une seule fois
+                    # Le même relevé peut revenir (renvoi NiFi, rejeu relancé) : inséré une seule fois, et la copie
+                    # est gardée en quarantaine. Écrite AVANT le MERGE : après une panne, le lot relancé trouverait
+                    # sinon ses propres lignes déjà en Silver. Ne compte pas dans le contrôle : relancer un rejeu est normal.
                     dates = [r[0] for r in clean.select("event_date").distinct().collect()]
+                    known = (sp.read(spark, target).filter(F.col("event_date").isin(dates))
+                             .select("kerbside_id", "observed_at"))
+                    again = (valid.join(known, ["kerbside_id", "observed_at"], "left_semi")
+                             .withColumn("reject_reasons", F.array(F.lit("deja_en_silver"))))
+                    quarantine(again, "quarantine_sensors", f"deja-en-silver-{source}", batch_id, batch)
                     if dates:
                         prune = "t.event_date IN (" + ", ".join(f"DATE'{d}'" for d in dates) + ")"
                         (DeltaTable.forPath(spark, target).alias("t")
@@ -168,7 +176,7 @@ def fines(spark: SparkSession) -> None:
                 valid, rejected = gate(spark, tagged, q.FINE_RULES, "amendes", batch)
                 quarantine(rejected, "quarantine_fines", "q-fines", batch_id, batch)
                 rows = valid.select("fine_id", "plate_hash", "officer_hash", "kerbside_id", "zone_id", "street", "issued_at",
-                                    "offence", "amount_aud", "lsn", "_ingested_at")
+                                    "offence", "amount_aud", "lsn", "_source", "_ingested_at")
                 if sp.exists(spark, target):
                     (DeltaTable.forPath(spark, target).alias("t").merge(rows.alias("s"), "t.fine_id = s.fine_id")
                      .whenMatchedUpdateAll(condition="s.lsn >= t.lsn").whenNotMatchedInsertAll().execute())

@@ -76,9 +76,9 @@ def latest_changes(cdc: DataFrame, salt: str) -> DataFrame:
     e = cdc.filter(F.col("value").isNotNull()).withColumn("j", F.from_json("value", FINE_JSON))
     row = F.coalesce("j.after", "j.before")
     order = Window.partitionBy("fine_id").orderBy(F.col("lsn").desc_nulls_last(), F.col("offset").desc())
-    return (e.select(row.alias("r"), F.col("j.op").alias("op"), F.col("j.source.lsn").alias("lsn"), "offset", "_ingested_at")
+    return (e.select(row.alias("r"), F.col("j.op").alias("op"), F.col("j.source.lsn").alias("lsn"), "offset", "_source", "_ingested_at")
             .select(
-                F.col("r.fine_id").alias("fine_id"), "op", "lsn", "offset", "_ingested_at",
+                F.col("r.fine_id").alias("fine_id"), "op", "lsn", "offset", "_source", "_ingested_at",
                 pseudonymize("r.license_plate", salt).alias("plate_hash"),
                 pseudonymize("r.officer_id", salt).alias("officer_hash"),
                 F.col("r.kerbside_id").alias("kerbside_id"), F.to_timestamp("r.issued_at").alias("issued_at"),

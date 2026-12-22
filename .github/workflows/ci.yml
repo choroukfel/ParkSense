@@ -27,14 +27,15 @@ jobs:
           docker compose up -d
           docker wait parksense-connect-init-1 parksense-nifi-init-1
           docker compose logs connect-init nifi-init data-init
-      - name: Rejeu, historique, Silver
+          for s in connect-init nifi-init data-init; do [ "$(docker inspect -f '{{.State.ExitCode}}' parksense-$s-1)" = 0 ]; done
+      - name: L'API réelle de Melbourne arrive dans Kafka par NiFi
         run: |
-          docker compose run --rm -T replay --minutes 20 --no-follow
-          docker compose run --rm -T batch python -m parksense.jobs.generate_fines --live 10
-          sleep 60
-          docker compose run --rm -T batch
-      - name: Contrôle de bout en bout
-        run: docker compose run --rm -T batch python -m parksense.jobs.check_pipeline
+          for i in $(seq 1 24); do
+            n=$(docker compose exec -T kafka /opt/kafka/bin/kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic parking.sensors.raw | awk -F: '{s+=$3} END {print s+0}')
+            [ "$n" -ge 6000 ] && echo "$n messages" && exit 0; sleep 5
+          done; docker compose logs nifi --tail 40; exit 1
+      - name: Tests d'intégration
+        run: bash tests/integration/run.sh
       - name: Journaux en cas d'échec
         if: failure()
         run: docker compose ps -a; docker compose logs --tail 60
@@ -48,11 +49,12 @@ jobs:
       - run: python3 scripts/init_env.py
       - run: docker compose --profile "*" build airflow superset
       - run: docker compose --profile ml --profile orchestration --profile restitution up -d postgres mlflow airflow superset prometheus grafana
-      - name: Attendre MLflow, Airflow, Superset, Prometheus et Grafana
+      - name: MLflow, Airflow, Superset, Grafana et Prometheus répondent
         run: |
           for url in localhost:15000/health localhost:18080/health localhost:18088/health localhost:13000/api/health; do
             for i in $(seq 1 60); do curl -fsS "http://$url" >/dev/null 2>&1 && break; sleep 5; done
             curl -fsS "http://$url" >/dev/null && echo "OK $url" || { echo "ÉCHEC $url"; exit 1; }
           done
+          docker compose --profile restitution exec -T prometheus wget -qO- http://localhost:9090/-/healthy
       - if: failure()
         run: docker compose --profile "*" ps -a; docker compose --profile "*" logs --tail 60

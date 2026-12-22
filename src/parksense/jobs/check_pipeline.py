@@ -68,6 +68,30 @@ def main() -> None:
     r = recent.agg(F.count("*").alias("n"), F.countDistinct("kerbside_id", "observed_at").alias("d")).first()
     check("Unicité (place, horodatage)", r.n == r.d, f"{r.n:,} lignes sur 7 jours, {r.n - r.d} doublon")
 
+    # Flux : chaque ligne contrôlée est soit en Silver, soit en quarantaine (relevés déjà connus compris)
+    if s("quality_runs").filter("batch LIKE 'flux-%'").count():
+        seen = (s("quality_runs").filter("batch LIKE 'flux-%'").groupBy("batch").agg(F.max("total").alias("n"))
+                .agg(F.sum("n")).first()[0])
+        kept = s("sensors").filter("source <> 'history'").count()
+        out = s("quarantine_sensors").filter("source <> 'history'")
+        again = out.filter(F.array_contains("reject_reasons", "deja_en_silver")).count()
+        n_out = out.count()
+        check("Flux : Silver + quarantaine = lignes contrôlées", kept + n_out == seen,
+              f"{kept:,} + {n_out:,} (dont {again:,} relevés déjà connus) = {kept + n_out:,} pour {seen:,}")
+
+    # Traçabilité : chaque ligne garde sa source et son heure d'ingestion
+    missing = {}
+    for layer, names in (("bronze", ["sensors_history", "sensors_stream", "fines_cdc", "reference"]),
+                         ("silver", ["sensors", "fines", "quarantine_sensors", "quarantine_fines", "dim_bay", "dim_zone",
+                                     "dim_restriction", "dim_calendar", "dim_weather"])):
+        for name in names:
+            df = sp.read(spark, table(layer, name))
+            source = "source" if "source" in df.columns and "_source" not in df.columns else "_source"
+            missing[name] = (df.filter(F.col(source).isNull() | F.col("_ingested_at").isNull()).count()
+                             if {source, "_ingested_at"} <= set(df.columns) else -1)
+    bad = {k: v for k, v in missing.items() if v}
+    check("Source et heure d'ingestion sur chaque ligne", not bad, f"{len(missing)} tables vérifiées, écarts : {bad or 'aucun'}")
+
     # 5. Amendes : Silver reflète PostgreSQL, sans donnée personnelle en clair
     conn = psycopg2.connect(**OPS_DSN)
     with conn.cursor() as c:

@@ -78,17 +78,20 @@ def test_json_illisible_rejete_et_non_perdu(spark, bays):
     assert "horodatage_absent" in row.reject_reasons and "place_inconnue" in row.reject_reasons
 
 
+CDC_DDL = "value STRING, offset LONG, _ingested_at TIMESTAMP, _source STRING"
+
+
 def event(op, lsn, offset, amount="99.00", plate="1ab-2cd", fine_id=5):
     row = {"fine_id": fine_id, "license_plate": plate, "kerbside_id": 1, "issued_at": "2026-12-20T02:00:00Z",
            "offence": "x", "amount_aud": amount, "officer_id": "AGT-0001"}
     empty = dict.fromkeys(row) | {"fine_id": fine_id}
     return (json.dumps({"before": empty if op == "d" else None, "after": None if op == "d" else row,
-                        "op": op, "ts_ms": 1, "source": {"lsn": lsn}}), offset, NOW)
+                        "op": op, "ts_ms": 1, "source": {"lsn": lsn}}), offset, NOW, "kafka:test")
 
 
 def test_cdc_dernier_etat_et_pseudonymisation(spark, bays):
-    rows = [event("c", 10, 1), event("u", 20, 2, "49.50"), (None, 3, NOW), event("c", 11, 4, fine_id=6), event("d", 30, 5, fine_id=6)]
-    df = s.latest_changes(spark.createDataFrame(rows, "value STRING, offset LONG, _ingested_at TIMESTAMP"), SALT)
+    rows = [event("c", 10, 1), event("u", 20, 2, "49.50"), (None, 3, NOW, "kafka:test"), event("c", 11, 4, fine_id=6), event("d", 30, 5, fine_id=6)]
+    df = s.latest_changes(spark.createDataFrame(rows, CDC_DDL), SALT)
     out = {r.fine_id: r for r in df.collect()}
     assert (out[5].op, float(out[5].amount_aud)) == ("u", 49.5) and out[6].op == "d"
     assert out[5].plate_hash == hashlib.sha256((SALT + "1AB2CD").encode()).hexdigest()
@@ -96,5 +99,5 @@ def test_cdc_dernier_etat_et_pseudonymisation(spark, bays):
 
 
 def test_amende_negative_rejetee(spark, bays):
-    df = s.latest_changes(spark.createDataFrame([event("c", 1, 1, "-99.00")], "value STRING, offset LONG, _ingested_at TIMESTAMP"), SALT)
+    df = s.latest_changes(spark.createDataFrame([event("c", 1, 1, "-99.00")], CDC_DDL), SALT)
     assert q.tag(s.prepare_fines(df, bays), q.FINE_RULES).first().reject_reasons == ["montant_non_positif"]
