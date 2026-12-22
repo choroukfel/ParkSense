@@ -198,7 +198,7 @@ services:
     build:
       context: .
       dockerfile: docker/airflow/Dockerfile
-      additional_contexts: {platform: "service:batch"}
+      additional_contexts: {platform: "service:bronze-stream"}
     profiles: [orchestration]
     init: true
     restart: unless-stopped

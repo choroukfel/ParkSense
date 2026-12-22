@@ -17,7 +17,7 @@ jobs:
         run: |
           python3 scripts/init_env.py
           sed -i 's/^HISTORY_DAYS=.*/HISTORY_DAYS=8/; s/^HISTORY_STEP_MINUTES=.*/HISTORY_STEP_MINUTES=15/; s/^FINES_ROWS=.*/FINES_ROWS=20000/' .env
-          docker compose --profile "*" config -q
+          for p in ml orchestration restitution tools "*"; do docker compose --profile "$p" config -q; done
       - name: Construire le socle
         run: docker compose build batch connect nifi
       - name: Tests unitaires
