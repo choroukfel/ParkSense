@@ -1,0 +1,537 @@
+zone_id,street,street_from,street_to,area,lat,lon,bay_count,km_to_cbd
+7001,Argyle Place North,Lygon Street,Cardigan Street,Carlton,-37.802057,144.965991,34,1.308
+7002,Barry Street,Leicester Street,Pelham Street,Carlton,-37.803072,144.959663,1,1.209
+7007,Bouverie Street,Queensberry Street,Lincoln Square South,Carlton,-37.803249,144.961867,5,1.156
+7009,Berkeley Street,Pelham Street,Grattan Street,Carlton,-37.800843,144.958660,16,1.471
+7010,Berkeley Street,Leicester Street,Queensberry Street,Carlton,-37.804007,144.959435,16,1.114
+7011,Cardigan Street,Queensberry Street,Argyle Place South,Carlton,-37.803895,144.964765,1,1.089
+7012,Berkeley Street,Queensberry Street,Pelham Street,Carlton,-37.803215,144.959118,26,1.207
+7015,Bouverie Street,Lincoln Square North,Grattan Street,Carlton,-37.801152,144.962467,4,1.385
+7017,Berkeley Street,Pelham Street,Grattan Street,Carlton,-37.800716,144.958646,10,1.485
+7018,Bouverie Street,Pelham Street,Lincoln Square North,Carlton,-37.801953,144.962328,3,1.297
+7019,Bouverie Street,Victoria Street,Queensberry Street,Carlton,-37.805872,144.961500,5,0.871
+7020,Bouverie Street,Queensberry Street,Lincoln Square South,Carlton,-37.803295,144.961978,71,1.150
+7023,Leicester Street,Berkeley Street,Queensberry Street,Carlton,-37.805103,144.960171,10,0.979
+7025,Bouverie Street,Victoria Street,Queensberry Street,Carlton,-37.805152,144.961679,47,0.948
+7026,Clarendon Street,Hotham Street,Gipps Street,East Melbourne,-37.813187,144.982961,19,1.744
+7028,Cardigan Street,Pelham Street,Argyle Place North,Carlton,-37.801384,144.965325,38,1.372
+7029,Cardigan Street,Cardigan Street,Pelham Street,Carlton,-37.802689,144.965124,46,1.226
+7030,Clarendon Street,Wellington Parade,George Street,East Melbourne,-37.814761,144.982692,30,1.725
+7034,Cardigan Street,Grattan Street,Faraday Street,Carlton,-37.799497,144.965630,53,1.584
+7035,Cardigan Street,Victoria Street,Queensberry Street,Carlton,-37.806142,144.964491,2,0.838
+7037,Cardigan Street,Grattan Street,Faraday Street,Carlton,-37.799910,144.965451,4,1.536
+7039,Leicester Street,Berkeley Street,Queensberry Street,Carlton,-37.806037,144.960103,3,0.881
+7043,Cardigan Street,Victoria Street,Queensberry Street,Carlton,-37.805703,144.964583,65,0.888
+7045,Faraday Street,Cardigan Street,Swanston Street,Carlton,-37.798444,144.965010,26,1.694
+7046,Cardigan Street,Grattan Street,Faraday Street,Carlton,-37.799426,144.965535,7,1.591
+7047,Grattan Street,Cardigan Street,Swanston Street,Carlton,-37.800534,144.964936,10,1.462
+7048,Grattan Street,Lygon Street,Cardigan Street,Carlton,-37.800635,144.965995,9,1.464
+7049,Kay Street,Canning Street,Rathdowne Street,Carlton,-37.795187,144.972193,13,2.198
+7053,Clarendon Street,Albert Street,Victoria Parade,Carlton,-37.794983,144.971994,13,2.213
+7054,Grattan Street,Lygon Street,Cardigan Street,Carlton,-37.800638,144.966422,3,1.471
+7055,Cardigan Street,Queensberry Street,Argyle Place South,Carlton,-37.804476,144.964664,2,1.024
+7056,Leicester Street,Queensberry Street,Pelham Street,Carlton,-37.803727,144.960506,5,1.121
+7057,Leicester Street,Queensberry Street,Pelham Street,Carlton,-37.803179,144.960493,39,1.181
+7059,Pelham Street,Bouverie Street,Leicester Street,Carlton,-37.802234,144.961521,3,1.271
+7060,Rue inconnue,,,Melbourne (CBD),-37.808993,144.961549,1,0.530
+7061,Lincoln Square North,Swanston Street,Bouverie Street,Carlton,-37.801638,144.962927,19,1.330
+7062,Lincoln Square South,Swanston Street,Bouverie Street,Carlton,-37.803236,144.962826,9,1.153
+7063,Lincoln Square South,Swanston Street,Bouverie Street,Carlton,-37.803183,144.962342,2,1.160
+7064,Lygon Street,Argyle Place South,Pelham Street,Carlton,-37.804255,144.966233,11,1.075
+7066,Lygon Street,Pelham Street,Argyle Place North,Carlton,-37.802746,144.966490,7,1.243
+7067,Cardigan Street,Argyle Place North,Grattan Street,Carlton,-37.800804,144.965527,1,1.439
+7068,Lygon Street,Faraday Street,Elgin Street,Carlton,-37.797879,144.967431,11,1.789
+7069,Lygon Street,Grattan Street,Faraday Street,Carlton,-37.799923,144.967055,20,1.560
+7070,Lygon Street,Faraday Street,Elgin Street,Carlton,-37.797866,144.967409,7,1.790
+7071,Lygon Street,Grattan Street,Faraday Street,Carlton,-37.799678,144.967130,12,1.588
+7072,Lygon Street,Argyle Place North,Grattan Street,Carlton,-37.801496,144.966868,15,1.386
+7075,Lygon Street,Argyle Place North,Grattan Street,Carlton,-37.801440,144.966865,5,1.392
+7076,Lygon Street,Victoria Street,Queensberry Street,Carlton,-37.806032,144.966034,30,0.880
+7081,Nicholson Street,Victoria Street,Carlton Street,Carlton,-37.806894,144.973245,10,1.162
+7083,Pelham Street,Berkeley Street,Barry Street,Carlton,-37.801977,144.958892,11,1.344
+7084,Pelham Street,Bouverie Street,Leicester Street,Carlton,-37.802238,144.961385,63,1.272
+7086,Pelham Street,Cardigan Street,Swanston Street,Carlton,-37.802546,144.964293,30,1.234
+7087,Pelham Street,Cardigan Street,Swanston Street,Carlton,-37.802646,144.964108,1,1.221
+7089,Pelham Street,Drummond Street,Lygon Street,Carlton,-37.802911,144.967267,36,1.244
+7090,Pelham Street,Drummond Street,Lygon Street,Carlton,-37.803904,144.966758,6,1.125
+7092,Pelham Street,Rathdowne Street,Drummond Street,Carlton,-37.803064,144.968786,43,1.274
+7095,Queensberry Street,Cardigan Street,Swanston Street,Carlton,-37.804788,144.964371,2,0.986
+7096,Orr Street,Victoria Street,Earl Street,Carlton,-37.806396,144.965197,5,0.822
+7097,Queensberry Street,Drummond Street,Lygon Street,Carlton,-37.805000,144.967004,18,1.016
+7099,Queensberry Street,Drummond Street,Lygon Street,Carlton,-37.804838,144.966563,2,1.021
+7101,Queensberry Street,Bouverie Street,Leicester Street,Carlton,-37.804241,144.961119,8,1.055
+7102,Queensberry Street,Bouverie Street,Leicester Street,Carlton,-37.804418,144.961031,5,1.037
+7103,Queensberry Street,Bouverie Street,Leicester Street,Carlton,-37.804335,144.960847,9,1.049
+7104,Queensberry Street,Lygon Street,Cardigan Street,Carlton,-37.804849,144.965448,13,0.995
+7106,Queensberry Street,Rathdowne Street,Drummond Street,Carlton,-37.805226,144.968412,2,1.041
+7107,Queensberry Street,Rathdowne Street,Drummond Street,Carlton,-37.805042,144.968205,8,1.052
+7108,Rathdowne Street,Pelham Street,Grattan Street,Carlton,-37.802165,144.969774,11,1.400
+7109,Queensberry Street,Swanston Street,Bouverie Street,Carlton,-37.804468,144.962550,8,1.017
+7110,Queensberry Street,Lygon Street,Cardigan Street,Carlton,-37.804814,144.965557,9,1.001
+7111,Rathdowne Street,Pelham Street,Grattan Street,Carlton,-37.801872,144.969675,5,1.426
+7112,Rathdowne Street,Pelham Street,Grattan Street,Carlton,-37.802293,144.969603,7,1.381
+7113,Rathdowne Street,Queensberry Street,Pelham Street,Carlton,-37.804051,144.969300,17,1.193
+7115,Queensberry Street,Cardigan Street,Swanston Street,Carlton,-37.804518,144.963632,2,1.011
+7117,Swanston Street,Lincoln Square North,Grattan Street,Carlton,-37.801281,144.963915,4,1.372
+7119,Swanston Street,Lincoln Square South,Pelham Street,Carlton,-37.800783,144.964000,6,1.427
+7121,Swanston Street,Lincoln Square South,Pelham Street,Carlton,-37.803499,144.963437,18,1.124
+7122,Swanston Street,Victoria Street,Queensberry Street,Carlton,-37.806103,144.962899,3,0.834
+7123,Swanston Street,Lincoln Square South,Pelham Street,Carlton,-37.803729,144.963389,5,1.098
+7127,Victoria Street,Drummond Street,Lygon Street,Carlton,-37.806960,144.966593,9,0.799
+7128,Victoria Street,Rathdowne Street,Drummond Street,Carlton,-37.807120,144.968097,8,0.844
+7131,Victoria Street,Drummond Street,Lygon Street,Melbourne (CBD),-37.807154,144.966613,8,0.780
+7132,Victoria Street,Rathdowne Street,Drummond Street,Melbourne (CBD),-37.807298,144.967995,2,0.822
+7133,Victoria Street,Rathdowne Street,Drummond Street,Carlton,-37.807107,144.967970,2,0.839
+7136,Victoria Street,Cardigan Street,Swanston Street,Carlton,-37.806640,144.963676,10,0.776
+7139,Victoria Street,Cardigan Street,Swanston Street,Melbourne (CBD),-37.806852,144.963874,5,0.753
+7141,Victoria Street,Lygon Street,Cardigan Street,Carlton,-37.806796,144.965065,7,0.776
+7144,Victoria Street,Lygon Street,Cardigan Street,Melbourne (CBD),-37.807021,144.965390,4,0.759
+7156,Aquitania Way,Docklands Drive,Caravel Lane,Docklands,-37.813808,144.942154,7,1.839
+7159,Aurora Lane,Bourke Street,Collins Street,Docklands,-37.819428,144.950385,6,1.291
+7160,Saint Mangos Lane,Docklands Drive,Caravel Lane,Docklands,-37.813914,144.941168,4,1.926
+7161,Aurora Lane,Collins Street,Wurundjeri Way,Docklands,-37.820856,144.951481,15,1.301
+7162,Victoria Street,Lygon Street,Cardigan Street,Melbourne (CBD),-37.806994,144.965146,3,0.756
+7163,Batmans Hill Drive,Bourke Street,Collins Street,Docklands,-37.819367,144.948573,25,1.428
+7165,Bourke Street,Wurundjeri Way,Harbour Esplanade,Docklands,-37.818742,144.947926,8,1.450
+7167,Bourke Street,Cumberland Street,Collins Street,Docklands,-37.820299,144.942224,15,1.979
+7169,Queensberry Street,Swanston Street,Bouverie Street,Carlton,-37.804421,144.962520,7,1.022
+7170,Bourke Street,Enterprize Way,Cumberland Street,Docklands,-37.819623,144.944217,4,1.788
+7173,Bourke Street,Harbour Esplanade,Enterprize Way,Docklands,-37.819408,144.945301,27,1.691
+7176,Pelham Street,Berkeley Street,Barry Street,Carlton,-37.801993,144.959035,2,1.339
+7177,Bouverie Street,Pelham Street,Lincoln Square North,Carlton,-37.801929,144.962311,11,1.300
+7178,Bourke Street,Enterprize Way,Cumberland Street,Docklands,-37.819959,144.943339,27,1.874
+7181,Parliament Place,St Andrews Place,Gisborne Street,East Melbourne,-37.811582,144.975480,2,1.110
+7182,Adela Lane,Collins Street,,Docklands,-37.821104,144.942244,3,2.012
+7183,Collins Street,Spencer Street,Batmans Hill Drive,Docklands,-37.820090,144.950730,9,1.304
+7184,Collins Street,Harbour Esplanade,Navigation Drive,Docklands,-37.821140,144.946960,9,1.647
+7185,Collins Street,Navigation Drive,Merchant Street,Docklands,-37.821354,144.944680,3,1.833
+7186,Collins Street,Merchant Street,Bourke Street,Docklands,-37.821189,144.943633,21,1.906
+7188,Collins Street,Bourke Street,Sailmaker Way,Docklands,-37.820299,144.939685,15,2.187
+7189,Collins Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.816023,144.965002,3,0.317
+7190,Collins Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.815978,144.964848,16,0.306
+7191,Docklands Drive,Saint Mangos Lane,Waterfront Way,Docklands,-37.813800,144.940110,4,2.019
+7193,Doepel Way,Docklands Drive,Newquay Promenade,Docklands,-37.814513,144.939907,6,2.039
+7194,Enterprize Way,Bourke Street,,Docklands,-37.819065,144.944272,3,1.761
+7195,Docklands Drive,Harbour Esplanade,Saint Mangos Lane,Docklands,-37.813193,144.942208,8,1.835
+7197,Geographe Street,Bourke Street,Keera Way,Docklands,-37.820156,144.945394,20,1.717
+7198,Rathdowne Street,Pelham Street,Grattan Street,Carlton,-37.802274,144.969755,2,1.388
+7199,Rathdowne Street,Pelham Street,Grattan Street,Carlton,-37.801987,144.969656,3,1.414
+7200,Georgiana Street,McCrae Street,Collins Street,Docklands,-37.821592,144.950461,2,1.422
+7202,Harbour Esplanade,Collins Street,Bourke Street,Docklands,-37.820099,144.947132,22,1.577
+7203,Harbour Esplanade,McCrae Street,Collins Street,Docklands,-37.821984,144.947784,1,1.636
+7205,Harbour Esplanade,Bourke Street,La Trobe Street,Docklands,-37.815739,144.945378,1,1.574
+7207,Import Lane,Bourke Street,Collins Street,Docklands,-37.820344,144.944503,5,1.797
+7208,Karlsruhe Lane,Collins Street,Keera Way,Docklands,-37.821063,144.945382,7,1.763
+7210,Little Docklands Drive,Footscray Road,Waterfront Way,Docklands,-37.812561,144.940551,10,1.983
+7212,Merchant Street,Bourke Street,Victoria Harbour Promenade,Docklands,-37.819446,144.943641,5,1.828
+7213,Merchant Street,Bourke Street,Collins Street,Docklands,-37.820595,144.944134,9,1.838
+7214,Navigation Drive,Bourke Street,Collins Street,Docklands,-37.820093,144.945984,13,1.667
+7216,Spencer Street,La Trobe Street,Little Lonsdale Street,Melbourne (CBD),-37.813646,144.951790,5,0.993
+7218,Spencer Street,Flinders Street,Flinders Lane,Docklands,-37.820322,144.954607,9,1.056
+7219,Siddeley Street,Spencer Street,Wurundjeri Way,Docklands,-37.822459,144.952668,13,1.345
+7220,Pearl River Road,Footscray Road,Docklands Drive,Docklands,-37.813934,144.937240,10,2.271
+7222,Seafarer Lane,Bourke Street,Collins Street,Docklands,-37.820638,144.942969,3,1.933
+7223,Siddeley Street,Spencer Street,Wurundjeri Way,Docklands,-37.822247,144.953614,2,1.272
+7225,Spencer Street,Lonsdale Street,Little Lonsdale Street,Docklands,-37.814491,144.952027,10,0.977
+7226,Saint Mangos Lane North,Docklands Drive,,Docklands,-37.813092,144.940660,12,1.971
+7227,Village Street,Bourke Street,Collins Street,Docklands,-37.819160,144.949370,3,1.355
+7228,Village Street,Bourke Street,Collins Street,Docklands,-37.819714,144.949808,7,1.351
+7229,Village Street,Collins Street,McCrae Street,Docklands,-37.821341,144.951088,4,1.361
+7230,Village Street,Collins Street,McCrae Street,Docklands,-37.820940,144.950773,2,1.356
+7231,Merchant Street,Bourke Street,Collins Street,Docklands,-37.820945,144.944194,5,1.850
+7232,Waterfront Way,Footscray Road,Docklands Drive,Docklands,-37.813454,144.939326,9,2.087
+7234,Albert Street,Clarendon Street,Eades Street,East Melbourne,-37.810134,144.981668,10,1.675
+7236,Albert Street,Morrison Place,Lansdowne Street,East Melbourne,-37.809769,144.977091,24,1.300
+7239,Albert Street,Lansdowne Street,Eades Street,East Melbourne,-37.810066,144.979764,28,1.515
+7241,Albert Street,Morrison Place,Lansdowne Street,East Melbourne,-37.809671,144.977434,5,1.332
+7242,Albert Street,Lansdowne Street,Eades Street,East Melbourne,-37.809829,144.978930,2,1.452
+7243,Clarendon Street,Grey Street,Albert Street,East Melbourne,-37.810835,144.983596,14,1.826
+7244,Albert Street,Nicholson Street,Gisborne Street,East Melbourne,-37.809329,144.974331,1,1.095
+7245,Albert Street,Nicholson Street,Gisborne Street,East Melbourne,-37.809469,144.974341,17,1.089
+7246,Albert Street,Simpson Street,Powlett Street,East Melbourne,-37.810948,144.987529,25,2.165
+7247,Cathedral Place,Lansdowne Street,Gisborne Street,East Melbourne,-37.810821,144.976720,65,1.235
+7250,Clarendon Street,Grey Street,Albert Street,East Melbourne,-37.813032,144.982986,81,1.747
+7251,Eades Street,Victoria Parade,Albert Street,East Melbourne,-37.809662,144.981108,39,1.641
+7252,Rue inconnue,,,East Melbourne,-37.809615,144.980941,7,1.628
+7253,Gisborne Street,Gisborne Street,Cathedral Place,East Melbourne,-37.810160,144.975641,35,1.166
+7254,Gisborne Street,Cathedral Place,Albert Street,East Melbourne,-37.810342,144.975366,7,1.136
+7255,Grey Street,Simpson Street,Powlett Street,East Melbourne,-37.811908,144.987078,25,2.114
+7258,Lansdowne Street,St Andrews Place,Cathedral Place,East Melbourne,-37.810624,144.978194,54,1.366
+7259,Rue inconnue,,,East Melbourne,-37.811369,144.977945,6,1.327
+7260,Lansdowne Street,Albert Street,Victoria Parade,East Melbourne,-37.809404,144.978313,4,1.415
+7261,Pearl River Road,Footscray Road,Docklands Drive,Docklands,-37.812762,144.936528,7,2.335
+7264,Lansdowne Street,Wellington Parade,St Andrews Place,East Melbourne,-37.813997,144.977743,7,1.286
+7265,Nicholson Street,Spring Street,Albert Street,East Melbourne,-37.810182,144.972892,15,0.940
+7266,Nicholson Street,Albert Street,Victoria Street,East Melbourne,-37.808811,144.972926,2,1.014
+7267,Seafarer Lane,Collins Street,Australian Wharf,Docklands,-37.821757,144.943526,5,1.943
+7269,Parliament Place,St Andrews Place,Gisborne Street,East Melbourne,-37.811198,144.975489,28,1.120
+7270,Powlett Street,Grey Street,Albert Street,East Melbourne,-37.811283,144.986175,14,2.042
+7271,Simpson Street,Grey Street,Albert Street,East Melbourne,-37.811446,144.988577,8,2.250
+7273,Spring Street,Little Lonsdale Street,Victoria Parade,East Melbourne,-37.808214,144.971621,14,0.958
+7274,Spring Street,Little Lonsdale Street,Victoria Parade,Melbourne (CBD),-37.808169,144.971448,2,0.950
+7275,Spring Street,Little Lonsdale Street,Victoria Parade,Melbourne (CBD),-37.808302,144.971508,3,0.944
+7276,Clarendon Street,Gipps Street,Grey Street,East Melbourne,-37.812172,144.983207,22,1.773
+7278,Rue inconnue,,,East Melbourne,-37.812019,144.976372,26,1.179
+7280,St Andrews Place,Lansdowne Street,MacArthur Street,East Melbourne,-37.811944,144.976130,51,1.159
+7281,St Andrews Place,Lansdowne Street,MacArthur Street,East Melbourne,-37.812039,144.977610,2,1.286
+7282,Brentani Way,Village Street,Georgiana Street,Docklands,-37.821300,144.950694,1,1.385
+7297,Victoria Parade,Nicholson Street,Spring Street,East Melbourne,-37.807972,144.972453,22,1.032
+7301,Wellington Parade South,,,East Melbourne,-37.816228,144.976793,10,1.237
+7302,Jolimont Terrace,Wellington Parade South,Jolimont Street,East Melbourne,-37.817750,144.981954,25,1.718
+7303,Russell Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.816198,144.969786,3,0.654
+7306,A'Beckett Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.809643,144.959508,16,0.541
+7307,A'Beckett Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.809645,144.959709,5,0.531
+7308,A'Beckett Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.809123,144.961325,9,0.522
+7310,A'Beckett Street,Wills Street,Queen Street,Melbourne (CBD),-37.810228,144.957251,11,0.636
+7311,A'Beckett Street,Wills Street,Queen Street,Melbourne (CBD),-37.810158,144.957879,7,0.597
+7320,Bourke Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.812387,144.969549,13,0.582
+7329,Bond Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818161,144.962767,5,0.508
+7331,Bond Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818138,144.962780,3,0.505
+7332,Bourke Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.814597,144.961895,11,0.153
+7333,Bourke Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.814576,144.962023,13,0.144
+7334,Bourke Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.812316,144.969702,8,0.597
+7335,Bourke Street,King Street,Spencer Street,Melbourne (CBD),-37.816608,144.954959,6,0.789
+7336,Bourke Street,William Street,King Street,Melbourne (CBD),-37.816109,144.956766,5,0.622
+7338,Bourke Street,Queen Street,William Street,Melbourne (CBD),-37.815261,144.959397,5,0.374
+7339,Bourke Street,Queen Street,William Street,Melbourne (CBD),-37.815477,144.958847,11,0.428
+7340,Bourke Street,William Street,King Street,Melbourne (CBD),-37.816068,144.956682,5,0.627
+7343,Bourke Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.811906,144.971332,10,0.747
+7344,Collins Street,Queen Street,Market Street,Melbourne (CBD),-37.817218,144.960605,6,0.458
+7345,Bourke Street,Russell Street,Swanston Street,Melbourne (CBD),-37.813092,144.967087,17,0.355
+7347,Church Street,Bourke Street,Little Collins Street,Melbourne (CBD),-37.816328,144.957171,4,0.603
+7348,Bromby Street,Domain Street,Adams Street,Melbourne (Remainder),-37.834953,144.976849,29,2.664
+7349,Collins Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.816669,144.962403,9,0.347
+7350,Church Street,Bourke Street,Little Collins Street,Melbourne (CBD),-37.816586,144.957287,6,0.609
+7351,Collins Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.816654,144.962466,14,0.344
+7354,Collins Street,King Street,Spencer Street,Melbourne (CBD),-37.818608,144.955823,10,0.848
+7355,Collins Street,Queen Street,Market Street,Melbourne (CBD),-37.817167,144.960876,12,0.442
+7356,Collins Street,Russell Street,Swanston Street,Melbourne (CBD),-37.815102,144.967783,9,0.444
+7357,Collins Street,King Street,Spencer Street,Melbourne (CBD),-37.818507,144.956119,6,0.821
+7358,Collins Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.814615,144.969581,7,0.580
+7359,Collins Street,Russell Street,Swanston Street,Melbourne (CBD),-37.815033,144.968052,23,0.463
+7360,Collins Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.813746,144.972217,5,0.801
+7362,Collins Street,William Street,King Street,Melbourne (CBD),-37.817934,144.958022,18,0.657
+7363,Collins Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.814608,144.969661,3,0.587
+7365,Collins Street,William Street,King Street,Melbourne (CBD),-37.818019,144.957762,10,0.679
+7366,Collins Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.813737,144.972500,11,0.825
+7368,Downie Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.820467,144.955801,2,0.997
+7377,Downie Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.820131,144.955681,5,0.976
+7378,Elizabeth Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.814744,144.963430,7,0.130
+7379,Elizabeth Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.812858,144.962417,4,0.102
+7380,Elizabeth Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.814960,144.963382,2,0.153
+7383,Elizabeth Street,Franklin Street,Therry Street,Melbourne (CBD),-37.807730,144.960267,3,0.699
+7384,Elizabeth Street,A'Beckett Street,Franklin Street,Melbourne (CBD),-37.808725,144.960591,9,0.585
+7388,Elizabeth Street,Little La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.809870,144.961047,7,0.452
+7389,Elizabeth Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.812832,144.962525,7,0.099
+7390,Elizabeth Street,Little La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.809582,144.960911,2,0.486
+7391,Elizabeth Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.811734,144.961983,5,0.230
+7392,Elizabeth Street,Queensberry Street,Pelham Street,Carlton,-37.803013,144.958235,20,1.252
+7393,Elizabeth Street,Queensberry Street,Pelham Street,North Melbourne,-37.802935,144.957898,35,1.271
+7394,Elizabeth Street,Victoria Street,Queensberry Street,Carlton,-37.805019,144.958986,42,1.020
+7396,Exhibition Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.811399,144.970167,3,0.667
+7399,Exhibition Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.813662,144.971380,3,0.727
+7400,Exhibition Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.813477,144.971193,5,0.711
+7401,Exhibition Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.814679,144.971683,3,0.763
+7402,Exhibition Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.814533,144.971729,6,0.765
+7403,Elizabeth Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.811924,144.961987,5,0.210
+7404,Elizabeth Street,Franklin Street,Therry Street,Melbourne (CBD),-37.807484,144.960154,6,0.728
+7406,Exhibition Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.808632,144.968987,17,0.757
+7408,Exhibition Street,La Trobe Street,Victoria Street,Melbourne (CBD),-37.807633,144.968471,10,0.814
+7409,Exhibition Street,La Trobe Street,Victoria Street,Melbourne (CBD),-37.807847,144.968503,2,0.796
+7411,Exhibition Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.812510,144.970848,4,0.691
+7412,Flinders Lane,Exhibition Street,Russell Street,Melbourne (CBD),-37.815260,144.971175,4,0.733
+7413,Exhibition Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.812758,144.970962,3,0.697
+7414,Flinders Lane,Russell Street,Swanston Street,Melbourne (CBD),-37.816027,144.968594,4,0.553
+7415,Flinders Lane,Elizabeth Street,Queen Street,Melbourne (CBD),-37.817611,144.963132,3,0.446
+7416,Flinders Lane,Elizabeth Street,Queen Street,Melbourne (CBD),-37.817693,144.962845,6,0.456
+7417,Flinders Lane,King Street,Spencer Street,Melbourne (CBD),-37.819728,144.955933,10,0.928
+7418,Flinders Lane,King Street,Spencer Street,Melbourne (CBD),-37.819835,144.955645,8,0.953
+7419,Flinders Lane,William Street,King Street,Melbourne (CBD),-37.818951,144.958585,9,0.715
+7423,Flinders Lane,Spring Street,Exhibition Street,Melbourne (CBD),-37.814597,144.973451,7,0.916
+7424,Flinders Lane,William Street,King Street,Melbourne (CBD),-37.819001,144.958469,6,0.725
+7425,Flinders Lane,William Street,King Street,Melbourne (CBD),-37.819286,144.957646,3,0.793
+7428,Flinders Lane,Spring Street,Exhibition Street,Melbourne (CBD),-37.814641,144.973297,2,0.903
+7430,Elizabeth Street,Little La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.809502,144.961083,5,0.489
+7431,Rue inconnue,,,Melbourne (CBD),-37.815657,144.969826,1,0.633
+7433,Flinders Street,King Street,Spencer Street,Melbourne (CBD),-37.820664,144.956029,9,1.001
+7434,Flinders Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.818606,144.963457,7,0.558
+7436,Flinders Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.816348,144.971560,8,0.803
+7437,Flinders Street,King Street,Spencer Street,Melbourne (CBD),-37.820513,144.956550,2,0.960
+7438,Flinders Street,King Street,Spencer Street,Melbourne (CBD),-37.820723,144.956674,10,0.972
+7441,Francis Street,King Street,Spencer Street,Melbourne (CBD),-37.818430,144.954278,3,0.943
+7443,Cardigan Street,Queensberry Street,Argyle Place South,Carlton,-37.804451,144.964907,2,1.030
+7444,Francis Street,King Street,Spencer Street,Melbourne (CBD),-37.818232,144.954965,2,0.881
+7445,Francis Street,King Street,Spencer Street,Melbourne (CBD),-37.818053,144.955690,12,0.818
+7446,Flinders Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.816252,144.971881,2,0.825
+7448,Franklin Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.808652,144.958737,34,0.670
+7449,Franklin Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.808872,144.958326,2,0.672
+7450,Flinders Lane,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.817023,144.965171,4,0.422
+7451,Flinders Street,Russell Street,Swanston Street,Melbourne (CBD),-37.817102,144.968581,11,0.619
+7452,Flinders Street,Russell Street,Swanston Street,Melbourne (CBD),-37.817234,144.968001,6,0.590
+7454,Flinders Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.815784,144.972813,5,0.887
+7455,Flinders Lane,Market Street,William Street,Melbourne (CBD),-37.818409,144.960211,5,0.592
+7457,Flinders Lane,Market Street,William Street,Melbourne (CBD),-37.818534,144.960090,4,0.609
+7458,Flinders Lane,Queen Street,Market Street,Melbourne (CBD),-37.818080,144.961541,5,0.517
+7459,Flinders Lane,Queen Street,Market Street,Melbourne (CBD),-37.818198,144.961127,3,0.540
+7461,Elizabeth Street,A'Beckett Street,Franklin Street,Melbourne (CBD),-37.808796,144.960644,7,0.576
+7462,Anthony Street,Franklin Street,A'Beckett Street,Melbourne (CBD),-37.809191,144.959083,6,0.604
+7471,King Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.815796,144.955481,17,0.712
+7472,King Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.816079,144.955589,4,0.715
+7474,King Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.818977,144.956933,16,0.807
+7476,King Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.818664,144.956773,4,0.791
+7478,King Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.819838,144.957439,3,0.853
+7479,King Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.819670,144.957279,6,0.847
+7481,King Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.815141,144.955033,7,0.729
+7482,King Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.814804,144.955003,4,0.723
+7485,King Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.816912,144.955969,14,0.726
+7486,King Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.816972,144.955972,5,0.730
+7487,King Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.817898,144.956296,6,0.765
+7492,La Trobe Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.810854,144.959774,2,0.422
+7493,La Trobe Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.810782,144.959817,7,0.426
+7494,La Trobe Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.809954,144.962725,11,0.407
+7495,La Trobe Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.810034,144.962578,4,0.399
+7497,La Trobe Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.808511,144.967532,4,0.687
+7498,La Trobe Street,William Street,King Street,West Melbourne (Residential),-37.812158,144.954757,11,0.750
+7500,La Trobe Street,,,Melbourne (CBD),-37.811425,144.957807,3,0.524
+7502,La Trobe Street,Russell Street,Swanston Street,Melbourne (CBD),-37.809106,144.965740,4,0.551
+7503,La Trobe Street,Queen Street,Wills Street,Melbourne (CBD),-37.811297,144.957958,5,0.519
+7505,Little Bourke Street,Russell Street,Swanston Street,Melbourne (CBD),-37.812367,144.965865,4,0.279
+7506,Little Collins Street,King Street,Spencer Street,Melbourne (CBD),-37.817710,144.954966,9,0.848
+7507,Little Collins Street,Russell Street,Swanston Street,Melbourne (CBD),-37.814032,144.967764,7,0.412
+7508,Little Collins Street,Russell Street,Swanston Street,Melbourne (CBD),-37.814323,144.966771,2,0.332
+7509,La Trobe Street,Victoria Street,Exhibition Street,Melbourne (CBD),-37.807884,144.969917,4,0.873
+7510,Little Bourke Street,Russell Street,Swanston Street,Melbourne (CBD),-37.812242,144.966289,6,0.318
+7512,Little Collins Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.812525,144.972897,5,0.868
+7514,Little Bourke Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.812929,144.963932,11,0.104
+7518,Little Bourke Street,William Street,King Street,Melbourne (CBD),-37.814925,144.957008,13,0.555
+7519,Little Bourke Street,Queen Street,William Street,Melbourne (CBD),-37.814257,144.959281,3,0.343
+7520,Elizabeth Street,Victoria Street,Queensberry Street,North Melbourne,-37.805003,144.958843,18,1.026
+7521,Little Bourke Street,William Street,King Street,Melbourne (CBD),-37.815037,144.956492,8,0.602
+7522,Little Bourke Street,Queen Street,William Street,Melbourne (CBD),-37.814125,144.959857,3,0.291
+7523,Little Collins Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.815367,144.963034,3,0.197
+7525,Little Collins Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.815684,144.962160,11,0.246
+7527,Little Collins Street,Queen Street,William Street,Melbourne (CBD),-37.816320,144.959861,7,0.415
+7528,Little Collins Street,Queen Street,William Street,Melbourne (CBD),-37.816398,144.959663,8,0.433
+7529,Little Collins Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.813448,144.969707,7,0.580
+7532,Little Collins Street,William Street,King Street,Melbourne (CBD),-37.816846,144.957908,9,0.581
+7533,Little Collins Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.812857,144.971762,5,0.765
+7534,Little Collins Street,William Street,King Street,Melbourne (CBD),-37.816938,144.957649,12,0.606
+7536,Little Collins Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.813635,144.968978,2,0.516
+7537,Little Collins Street,King Street,Spencer Street,Melbourne (CBD),-37.817668,144.955217,21,0.827
+7538,Little Bourke Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.810762,144.971261,11,0.783
+7539,Little Lonsdale Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.811816,144.960018,6,0.336
+7541,Little Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.809031,144.969638,5,0.767
+7542,Little Lonsdale Street,Queen Street,William Street,Melbourne (CBD),-37.812326,144.958242,17,0.449
+7545,Little Lonsdale Street,Queen Street,William Street,Melbourne (CBD),-37.812397,144.957967,5,0.470
+7547,Little Lonsdale Street,William Street,King Street,Melbourne (CBD),-37.813186,144.955311,25,0.685
+7548,Little Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.808814,144.970385,11,0.832
+7549,Little Lonsdale Street,Russell Street,Swanston Street,Melbourne (CBD),-37.810163,144.965677,22,0.444
+7550,Little Lonsdale Street,Russell Street,Swanston Street,Melbourne (CBD),-37.810245,144.965380,11,0.423
+7551,Lonsdale Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.812640,144.961032,28,0.211
+7552,Little Lonsdale Street,William Street,King Street,Melbourne (CBD),-37.813022,144.955967,8,0.630
+7553,Lonsdale Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.812917,144.960419,3,0.247
+7554,Lonsdale Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.812412,144.961478,3,0.194
+7556,Lonsdale Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.810452,144.968510,36,0.590
+7557,Lonsdale Street,Russell Street,Swanston Street,Melbourne (CBD),-37.810953,144.966474,6,0.418
+7558,Lonsdale Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.810624,144.968266,7,0.562
+7559,Little Bourke Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.810779,144.971109,8,0.770
+7560,Little Lonsdale Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.809285,144.968724,5,0.689
+7561,Little Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.808734,144.970489,8,0.845
+7563,Little Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.808734,144.970490,8,0.845
+7565,MacKenzie Street,Victoria Street,Russell Street,Melbourne (CBD),-37.807409,144.967364,2,0.784
+7566,Lonsdale Street,Queen Street,William Street,Melbourne (CBD),-37.813334,144.958656,48,0.391
+7568,Lonsdale Street,Exhibition Street,Russell Street,Melbourne (CBD),-37.810708,144.967981,6,0.536
+7569,Lonsdale Street,Russell Street,Swanston Street,Melbourne (CBD),-37.811144,144.966463,7,0.402
+7570,Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.809770,144.970838,37,0.802
+7571,Lonsdale Street,William Street,King Street,Melbourne (CBD),-37.814098,144.955980,34,0.628
+7572,Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.809927,144.970647,4,0.778
+7573,Lonsdale Street,William Street,King Street,Melbourne (CBD),-37.814035,144.956546,2,0.578
+7575,Lonsdale Street,William Street,King Street,Melbourne (CBD),-37.814013,144.955937,5,0.631
+7576,King Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.812794,144.954070,4,0.798
+7577,Lonsdale Street,William Street,King Street,Melbourne (CBD),-37.813934,144.956217,6,0.605
+7579,Bourke Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.811791,144.971651,6,0.777
+7580,MacKenzie Street,Victoria Street,Russell Street,Melbourne (CBD),-37.807567,144.966681,22,0.741
+7583,Market Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.818073,144.960650,2,0.542
+7584,Moubray Street,St Kilda Road,Punt Road,Melbourne (Remainder),-37.848197,144.983172,11,4.232
+7586,Moubray Street,St Kilda Road,Punt Road,Melbourne (Remainder),-37.848115,144.983409,18,4.232
+7589,Pelham Street,Berkeley Street,Elizabeth Street,Carlton,-37.801878,144.958095,14,1.376
+7590,Market Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818473,144.960836,1,0.577
+7592,Queen Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818310,144.962198,23,0.530
+7593,Queen Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818546,144.962204,3,0.556
+7594,Queen Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.814409,144.960426,16,0.251
+7595,Queen Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.816314,144.961303,13,0.341
+7596,Queen Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.817281,144.961748,9,0.426
+7601,Queen Street,Franklin Street,Therry Street,Melbourne (CBD),-37.808470,144.957999,4,0.725
+7602,Queen Street,Franklin Street,Therry Street,Melbourne (CBD),-37.808076,144.958068,1,0.757
+7603,Lonsdale Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.812016,144.962842,6,0.178
+7604,Queen Street,La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.810599,144.958652,9,0.514
+7605,Queen Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.813617,144.960064,18,0.267
+7606,Queen Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.813648,144.959950,2,0.277
+7607,Queen Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.815611,144.960979,3,0.291
+7608,Queen Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.815831,144.960956,2,0.311
+7610,Queen Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.812394,144.959489,24,0.344
+7611,Queen Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.812460,144.959538,4,0.337
+7612,Queen Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.813467,144.960122,5,0.262
+7614,Queen Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.811725,144.959232,15,0.399
+7615,Queen Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.811439,144.959202,2,0.418
+7621,King Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.813813,144.954553,13,0.751
+7622,King Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.814096,144.954675,4,0.742
+7623,Queen Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.817344,144.961655,3,0.435
+7624,King Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.813072,144.954200,16,0.784
+7625,Russell Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.812256,144.967806,6,0.439
+7626,Russell Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.812275,144.967881,5,0.445
+7627,Russell Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.809304,144.966621,4,0.569
+7628,Russell Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.814276,144.968807,8,0.507
+7629,Russell Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.816355,144.969858,3,0.668
+7630,Russell Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.816123,144.969504,5,0.628
+7631,Russell Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.816288,144.969663,6,0.649
+7632,Russell Street,MacKenzie Street,Victoria Street,Melbourne (CBD),-37.807422,144.965912,5,0.730
+7633,Russell Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.811179,144.967329,5,0.459
+7634,Russell Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.811392,144.967457,22,0.455
+7635,Russell Street,Little Lonsdale Street,La Trobe Street,Melbourne (CBD),-37.809308,144.966622,4,0.569
+7636,Russell Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.815338,144.969199,9,0.569
+7637,Russell Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.815146,144.969056,3,0.550
+7638,Russell Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.813418,144.968380,17,0.464
+7639,Russell Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.810277,144.966978,18,0.502
+7640,Russell Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.810385,144.966959,8,0.493
+7641,Russell Street,La Trobe Street,MacKenzie Street,Melbourne (CBD),-37.808071,144.966056,6,0.667
+7642,Spencer Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.816299,144.953011,4,0.935
+7643,Spencer Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.819996,144.954708,6,1.024
+7644,Spencer Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.817526,144.953573,4,0.944
+7645,Spring Street,Collins Street,Little Collins Street,East Melbourne,-37.812635,144.973683,7,0.935
+7646,Spencer Street,Little Collins Street,Bourke Street,Melbourne (CBD),-37.817344,144.953489,3,0.941
+7647,Spring Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.809915,144.972283,14,0.904
+7648,Spring Street,Flinders Street,Flinders Lane,East Melbourne,-37.814716,144.974716,8,1.027
+7649,Spring Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.808788,144.971814,23,0.934
+7650,St Kilda Road,Yarra River,Southbank Boulevard,Melbourne (Remainder),-37.822513,144.970000,14,1.162
+7659,Spring Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.814046,144.974189,6,0.975
+7660,Spring Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.812941,144.973643,2,0.929
+7672,Spring Street,Lonsdale Street,Little Lonsdale Street,Melbourne (CBD),-37.808635,144.971662,3,0.933
+7673,Therry Street,Victoria Street,Elizabeth Street,Melbourne (CBD),-37.806864,144.960689,5,0.778
+7674,Russell Street,Collins Street,Little Collins Street,Melbourne (CBD),-37.814304,144.968788,22,0.505
+7676,Queen Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.813245,144.960020,2,0.273
+7677,Therry Street,Victoria Street,Elizabeth Street,Melbourne (CBD),-37.806894,144.960524,3,0.779
+7686,Spencer Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.819537,144.954498,4,1.003
+7687,Victoria Street,La Trobe Street,Rathdowne Street,Carlton,-37.807305,144.969797,18,0.914
+7689,Queen Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.814394,144.960545,4,0.241
+7690,Queen Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.814204,144.960459,3,0.241
+7691,Victoria Street,La Trobe Street,Rathdowne Street,Melbourne (CBD),-37.807472,144.969632,11,0.891
+7692,William Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.818422,144.959375,2,0.628
+7693,Queen Street,La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.810389,144.958648,10,0.529
+7695,William Street,Flinders Lane,Collins Street,Melbourne (CBD),-37.818088,144.959345,6,0.598
+7696,Queen Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818404,144.962388,3,0.538
+7697,Queen Street,Flinders Street,Flinders Lane,Melbourne (CBD),-37.818175,144.962283,5,0.514
+7701,William Street,Little Bourke Street,Lonsdale Street,Melbourne (CBD),-37.814237,144.957457,2,0.500
+7704,Victoria Street,Elizabeth Street,O'Connell Street,North Melbourne,-37.806000,144.958788,4,0.926
+7705,Wills Street,La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.811099,144.957462,7,0.568
+7706,Wills Street,La Trobe Street,A'Beckett Street,Melbourne (CBD),-37.811171,144.957356,3,0.572
+7708,Blackwood Street,Flemington Road,Courtney Street,North Melbourne,-37.801309,144.955072,21,1.538
+7712,Capel Street,Victoria Street,Queensberry Street,North Melbourne,-37.804573,144.955380,19,1.211
+7716,Cobden Street,Victoria Street,Princess Street,North Melbourne,-37.804964,144.957333,25,1.086
+7718,Peel Street,Queensberry Street,Elizabeth Street,North Melbourne,-37.801554,144.956568,1,1.457
+7719,Peel Street,Queensberry Street,Elizabeth Street,North Melbourne,-37.801791,144.956526,2,1.434
+7720,Harcourt Street,Courtney Street,Flemington Road,North Melbourne,-37.798735,144.951941,16,1.922
+7721,Cobden Street,Victoria Street,Princess Street,North Melbourne,-37.804879,144.957298,45,1.095
+7722,Curzon Street,Elm Street,Queensberry Street,North Melbourne,-37.803250,144.948198,5,1.743
+7725,Errol Street,Victoria Street,Queensberry Street,North Melbourne,-37.804028,144.949440,25,1.604
+7726,Flemington Road,Blackwood Street,Wreckyn Street,North Melbourne,-37.800419,144.955658,5,1.605
+7727,Flemington Road,Elizabeth Street,Blackwood Street,North Melbourne,-37.800918,144.956281,6,1.532
+7728,Flemington Road,Villiers Street,Harcourt Street,North Melbourne,-37.798342,144.953048,5,1.912
+7733,Errol Street,Victoria Street,Queensberry Street,North Melbourne,-37.804245,144.949445,6,1.587
+7739,Leveson Street,Victoria Street,Queensberry Street,North Melbourne,-37.804300,144.951027,21,1.481
+7740,Leveson Street,Victoria Street,Queensberry Street,North Melbourne,-37.803690,144.950900,5,1.537
+7748,Queensberry Street,Leveson Street,Errol Street,North Melbourne,-37.803155,144.950547,16,1.601
+7752,Victoria Street,Capel Street,Howard Street,North Melbourne,-37.805728,144.954608,10,1.150
+7753,Victoria Street,Errol Street,Curzon Street,North Melbourne,-37.805032,144.948581,28,1.592
+7757,Villiers Street,Flemington Road,Courtney Street,North Melbourne,-37.799373,144.953237,16,1.804
+7762,Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.809931,144.970631,3,0.777
+7763,Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.809652,144.970905,6,0.814
+7764,Lonsdale Street,Spring Street,Exhibition Street,Melbourne (CBD),-37.809717,144.970684,4,0.794
+7765,Lonsdale Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.812112,144.962510,2,0.173
+7766,Wreckyn Street,Flemington Road,Courtney Street,North Melbourne,-37.800562,144.953870,15,1.661
+7767,Lonsdale Street,Queen Street,William Street,Melbourne (CBD),-37.813200,144.958767,4,0.383
+7768,Lonsdale Street,Queen Street,William Street,Melbourne (CBD),-37.813202,144.958760,10,0.384
+7769,Lonsdale Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.812416,144.961464,5,0.195
+7770,Lonsdale Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.812010,144.963538,7,0.181
+7772,Lonsdale Street,Russell Street,Swanston Street,Melbourne (CBD),-37.811253,144.965459,3,0.333
+7779,Lonsdale Street,Swanston Street,Elizabeth Street,Melbourne (CBD),-37.812043,144.963424,3,0.175
+7780,Lonsdale Street,Elizabeth Street,Queen Street,Melbourne (CBD),-37.812843,144.960674,3,0.229
+7788,Godfrey Street,,,Melbourne (CBD),-37.817671,144.954158,3,0.906
+7791,Gresham Street,Bourke Street,Little Bourke Street,Melbourne (CBD),-37.815655,144.956525,6,0.621
+7800,Royal Parade,Grattan Street,Story Street,Parkville,-37.797427,144.957616,5,1.862
+7801,City Road,Clarke Street,Clarendon Street,Southbank,-37.827076,144.958894,4,1.543
+7810,City Road,Clarke Street,Clarendon Street,Southbank,-37.827037,144.958688,6,1.544
+7811,City Road,Clarke Street,Clarendon Street,Southbank,-37.827199,144.958490,2,1.565
+7812,City Road,Kings Way,Clarke Street,Southbank,-37.826337,144.959759,2,1.446
+7816,City Road,Southgate Avenue,Southbank Boulevard,Southbank,-37.822105,144.965487,2,0.969
+7817,City Road,Clarke Street,Clarendon Street,Southbank,-37.827179,144.958771,1,1.557
+7818,City Road,Balston Street,Kings Way,Southbank,-37.824853,144.961327,22,1.261
+7819,City Road,Balston Street,Kings Way,Southbank,-37.824802,144.961440,9,1.254
+7820,City Road,Kings Way,Clarke Street,Southbank,-37.826585,144.959471,8,1.479
+7821,City Road,Kings Way,Clarke Street,Southbank,-37.826403,144.959428,7,1.460
+7822,City Road,Southgate Avenue,Southbank Boulevard,Southbank,-37.822287,144.965083,10,0.982
+7823,City Road,Southgate Avenue,Sturt Street,Southbank,-37.821432,144.966409,5,0.918
+7824,City Road,Southgate Avenue,Sturt Street,Southbank,-37.821647,144.966503,3,0.943
+7825,Clarke Street,Haig Street,City Road,Southbank,-37.826268,144.958903,7,1.456
+7827,Coventry Street,St Kilda Road,Wells Street,Southbank,-37.828832,144.970664,3,1.819
+7828,Coventry Street,St Kilda Road,Wells Street,Southbank,-37.829013,144.969987,58,1.817
+7830,Coventry Street,St Kilda Road,Wells Street,Southbank,-37.829074,144.969561,5,1.812
+7831,Coventry Street,Dodds Street,Sturt Street,Southbank,-37.830176,144.966192,25,1.863
+7833,Coventry Street,Wells Street,Dodds Street,Southbank,-37.829600,144.968189,29,1.834
+7846,Grant Street,St Kilda Road,Wells Street,Southbank,-37.825206,144.969946,37,1.424
+7848,Haig Street,Clarendon Street,Westgate Freeway,Southbank,-37.827529,144.956595,53,1.651
+7849,Haig Street,Clarendon Street,Westgate Freeway,Southbank,-37.826778,144.957395,1,1.549
+7850,Haig Street,Clarendon Street,Clarke Street,Southbank,-37.822503,144.959899,10,1.029
+7855,Kavanagh Street,Sturt Street,Southbank Boulevard,Southbank,-37.822796,144.966569,1,1.067
+7856,Kavanagh Street,Sturt Street,Southbank Boulevard,Southbank,-37.822758,144.966881,2,1.071
+7866,Fawkner Street,Southbank Boulevard,Fanning Street,Southbank,-37.822406,144.966086,7,1.014
+7868,Queens Bridge Street,Power Street,Kings Way,Southbank,-37.824250,144.960606,6,1.204
+7871,Queens Bridge Street,Power Street,Kings Way,Southbank,-37.824432,144.960467,29,1.227
+7872,Southgate Avenue,City Road,Riverside Avenue,Southbank,-37.820441,144.967613,6,0.858
+7875,Clarke Street,Haig Street,City Road,Southbank,-37.826479,144.958916,5,1.479
+7884,St Kilda Road,Coventry Street,Dorcas Street,Southbank,-37.829399,144.971072,5,1.891
+7885,St Kilda Road,Grant Street,Wadey Street,Southbank,-37.825456,144.970920,19,1.486
+7886,St Kilda Road,Southbank Boulevard,Grant Street,Southbank,-37.824463,144.970405,3,1.368
+7887,St Kilda Road,St Kilda Road,Anzac Avenue,Southbank,-37.827686,144.971298,25,1.724
+7890,Sturt Street,Southbank Boulevard,Grant Street,Southbank,-37.825131,144.966834,28,1.323
+7891,St Kilda Road,Southbank Boulevard,Grant Street,Southbank,-37.824639,144.970487,4,1.388
+7892,Sturt Street,Miles Street,Coventry Street,Southbank,-37.829088,144.965575,6,1.736
+7893,Sturt Street,Grant Street,Miles Street,Southbank,-37.827004,144.966270,34,1.516
+7896,Sturt Street,Miles Street,Coventry Street,Southbank,-37.829270,144.965625,29,1.756
+7897,City Road,Power Street,Balston Street,Southbank,-37.824038,144.962183,2,1.163
+7901,City Road,Power Street,Balston Street,Southbank,-37.824117,144.962091,2,1.173
+7910,Commercial Road,St Kilda Road,Punt Road,Melbourne (Remainder),-37.845094,144.980280,16,3.813
+7917,St Kilda Road,Coventry Street,Dorcas Street,Southbank,-37.829588,144.971071,2,1.911
+7918,Batman Street,Spencer Street,King Street,West Melbourne (Residential),-37.810683,144.951729,74,1.050
+7922,Capel Street,William Street,Victoria Street,West Melbourne (Residential),-37.806501,144.955062,10,1.059
+7923,Capel Street,William Street,Victoria Street,West Melbourne (Residential),-37.806663,144.955008,35,1.049
+7924,Chetwynd Street,Stanley Street,Victoria Street,West Melbourne (Residential),-37.805963,144.952122,17,1.285
+7927,Dudley Street,King Street,Spencer Street,West Melbourne (Residential),-37.809605,144.951300,13,1.127
+7930,Dudley Street,Adderley Street,Spencer Street,West Melbourne (Residential),-37.810544,144.949185,11,1.268
+7932,Dudley Street,William Street,Milton Street,West Melbourne (Residential),-37.808883,144.953614,25,0.984
+7934,Batman Street,Spencer Street,King Street,West Melbourne (Residential),-37.810782,144.951371,8,1.076
+7936,Rue inconnue,,,West Melbourne (Residential),-37.812160,144.950544,4,1.114
+7938,Jeffcott Street,Spencer Street,King Street,West Melbourne (Residential),-37.811787,144.952103,36,0.986
+7939,King Street,Batman Street,Dudley Street,West Melbourne (Residential),-37.809866,144.952573,12,1.013
+7942,King Street,Jeffcott Street,Batman Street,West Melbourne (Residential),-37.810993,144.953363,3,0.903
+7943,King Street,La Trobe Street,Jeffcott Street,West Melbourne (Residential),-37.811788,144.953647,24,0.854
+7944,King Street,Jeffcott Street,Batman Street,West Melbourne (Residential),-37.810922,144.953080,13,0.929
+7948,La Trobe Street,King Street,Spencer Street,Melbourne (CBD),-37.812787,144.952835,5,0.906
+7949,La Trobe Street,William Street,King Street,West Melbourne (Residential),-37.812187,144.954655,5,0.758
+7951,Jeffcott Street,Spencer Street,King Street,West Melbourne (Residential),-37.811671,144.952413,6,0.963
+7952,Jeffcott Street,Spencer Street,King Street,West Melbourne (Residential),-37.811455,144.953037,4,0.915
+7953,Grant Street,Dodds Street,Sturt Street,Southbank,-37.826014,144.967064,3,1.424
+7967,Spencer Street,Batman Street,Dudley Street,West Melbourne (Residential),-37.810342,144.950234,2,1.186
+7968,Spencer Street,La Trobe Street,Jeffcott Street,West Melbourne (Residential),-37.812453,144.951123,7,1.059
+7969,Spencer Street,Jeffcott Street,Batman Street,West Melbourne (Residential),-37.811729,144.950769,4,1.102
+7970,Spencer Street,La Trobe Street,Jeffcott Street,West Melbourne (Residential),-37.812505,144.951254,3,1.047
+7971,Spencer Street,Jeffcott Street,Batman Street,West Melbourne (Residential),-37.811479,144.950637,14,1.119
+7972,Spencer Street,Batman Street,Dudley Street,West Melbourne (Residential),-37.810687,144.950296,11,1.170
+7981,Victoria Street,Leveson Street,Errol Street,West Melbourne (Residential),-37.805473,144.950292,30,1.443
+7985,Walsh Street,Milton Street,King Street,West Melbourne (Residential),-37.808376,144.952990,14,1.061
+7986,William Street,Dudley Street,Walsh Street,West Melbourne (Residential),-37.808216,144.954669,3,0.952
+7987,William Street,Dudley Street,Walsh Street,West Melbourne (Residential),-37.808200,144.954662,2,0.954
+7988,William Street,Rosslyn Street,Victoria Street,West Melbourne (Residential),-37.806592,144.953924,9,1.121
+7990,William Street,A'Beckett Street,Franklin Street,West Melbourne (Residential),-37.810397,144.955695,8,0.741
+7993,William Street,Rosslyn Street,Victoria Street,West Melbourne (Residential),-37.806701,144.954224,17,1.094
+7996,William Street,Capel Street,Rosslyn Street,West Melbourne (Residential),-37.807333,144.954513,3,1.027
