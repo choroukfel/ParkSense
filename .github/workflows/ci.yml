@@ -1,0 +1,58 @@
+# À chaque push : tests unitaires, puis la chaîne complète sur une machine vierge avec un petit volume.
+name: CI
+on:
+  push: {branches: [main]}
+  pull_request:
+  workflow_dispatch:
+concurrency: {group: "ci-${{ github.ref }}", cancel-in-progress: true}
+permissions: {contents: read}
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets aléatoires et petit volume de données
+        run: |
+          python3 scripts/init_env.py
+          sed -i 's/^HISTORY_DAYS=.*/HISTORY_DAYS=8/; s/^HISTORY_STEP_MINUTES=.*/HISTORY_STEP_MINUTES=15/; s/^FINES_ROWS=.*/FINES_ROWS=20000/' .env
+          docker compose --profile "*" config -q
+      - name: Construire le socle
+        run: docker compose build batch connect nifi
+      - name: Tests unitaires
+        run: docker compose run --rm --no-deps -T batch python -m pytest tests -q -p no:cacheprovider
+      - name: Démarrer la plateforme
+        run: |
+          docker compose up -d
+          docker wait parksense-connect-init-1 parksense-nifi-init-1
+          docker compose logs connect-init nifi-init data-init
+      - name: Rejeu, historique, Silver
+        run: |
+          docker compose run --rm -T replay --minutes 20 --no-follow
+          docker compose run --rm -T batch python -m parksense.jobs.generate_fines --live 10
+          sleep 60
+          docker compose run --rm -T batch
+      - name: Contrôle de bout en bout
+        run: docker compose run --rm -T batch python -m parksense.jobs.check_pipeline
+      - name: Journaux en cas d'échec
+        if: failure()
+        run: docker compose ps -a; docker compose logs --tail 60
+
+  images:
+    # Services des Membres 2 et 3 : on vérifie que les images se construisent et que les interfaces répondent
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/init_env.py
+      - run: docker compose --profile "*" build airflow superset
+      - run: docker compose --profile ml --profile orchestration --profile restitution up -d postgres mlflow airflow superset prometheus grafana
+      - name: Attendre MLflow, Airflow, Superset, Prometheus et Grafana
+        run: |
+          for url in localhost:15000/health localhost:18080/health localhost:18088/health localhost:13000/api/health; do
+            for i in $(seq 1 60); do curl -fsS "http://$url" >/dev/null 2>&1 && break; sleep 5; done
+            curl -fsS "http://$url" >/dev/null && echo "OK $url" || { echo "ÉCHEC $url"; exit 1; }
+          done
+      - if: failure()
+        run: docker compose --profile "*" ps -a; docker compose --profile "*" logs --tail 60
