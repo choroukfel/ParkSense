@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.ps1 eol=crlf
+*.png binary
+*.docx binary
+*.pptx binary
