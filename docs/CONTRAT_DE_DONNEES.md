@@ -24,6 +24,12 @@ Message de `parking.sensors.raw` :
 
 ## Silver (`/lake/silver/<table>`, format Delta)
 
+### Archives 2019 de Membre 2
+
+Le [contrat historique](ARCHIVES.md#pipeline-de-membre-2) décrit `silver/archive_2019_counts`
+et `gold/archive_2019_occupation`. La clé géographique historique est un segment textuel
+préfixé par `archive:`. Aucune jointure directe avec les identifiants courants de la ville.
+
 ### `sensors` : un état de place par relevé, partitionnée par `event_date`
 
 | Colonne | Type | Sens |

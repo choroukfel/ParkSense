@@ -12,6 +12,8 @@ Sur 48 couples distincts place/rue, un seul identifiant figure dans `data/refere
 Le numéro 5924 correspond à Pelham Street en 2019 et St Andrews Place dans le référentiel actuel.
 Cet échantillon ne mesure pas la couverture globale. Éviter de joindre directement `BayId` à `kerbside_id`.
 Le [traitement des archives](ARCHIVES.md) utilise ses propres segments et reste séparé des essais simulés.
+Les jobs de Membre 2 utilisent 2019 par défaut. Les commandes de préparation et de vérification de
+l'année réelle figurent dans ce guide. Les options ci-dessous servent aux anciens jeux de test.
 
 ## Vérifier sans démarrer Kafka
 
@@ -32,8 +34,8 @@ vide et des modèles réduits pour vérifier les calculs. Il ne teste ni les con
 Après le batch Bronze → Silver du README, lancer
 
 ```bash
-docker compose run --rm --no-deps batch python -m parksense.jobs.gold_occupation
-docker compose run --rm --no-deps batch python -m parksense.jobs.compare_models
+docker compose run --rm --no-deps batch python -m parksense.jobs.gold_occupation --team
+docker compose run --rm --no-deps batch python -m parksense.jobs.compare_models --simulation
 ```
 
 Le premier job remplace `gold/occupation` à partir de `silver/sensors`. Chaque relevé actif contribue à six lignes
@@ -54,7 +56,7 @@ Pour regrouper plusieurs lignes, calculer `sum(occupied_readings) / sum(readings
 
 Pour mesurer la fréquence de la classe positive sur sept jours simulés du 15 au 21 décembre 2026 UTC,
 lancer `docker compose run --rm --no-deps batch python tests/integration/check_analytics.py --profile-week`.
-Pour utiliser l'historique Silver existant, lancer `docker compose run --rm --no-deps batch python -m parksense.jobs.profile_labels`.
+Pour utiliser le Silver simulé, lancer `docker compose run --rm --no-deps batch python -m parksense.jobs.profile_labels --simulation`.
 Chaque exemple représente une zone à un instant où la cible à 30 minutes est disponible.
 Une proportion proche de 1,6 % permettrait de dépasser 98 % d'exactitude en prédisant toujours zéro,
 avec un rappel nul. Il faut donc surveiller le rappel et la précision de la classe saturée.
@@ -69,7 +71,7 @@ sans enregistrer de modèle. Les scores ne mesurent pas les performances sur le 
   cinq places actives. En cas de trou, on ignore cet exemple. La jointure se fait en UTC, par zone et source.
 - La fonction partagée `zone_features` attend des relevés complets et dédoublonnés. En streaming, il faudra
   regrouper les fragments d'un même instant avant de l'appeler.
-- Les derniers 20 % de la durée servent au test. Une cible d'entraînement doit précéder le début du test.
+- En simulation, les derniers 20 % de la durée servent au test. Une cible d'entraînement doit précéder le début du test.
 - La persistance prédit que la zone gardera son état. Son score pour l'AUC ROC est le taux actuel.
   Les modèles utilisent leur probabilité de saturation. Précision, rappel et F1 concernent la classe saturée.
   En l'absence de prédictions positives, la précision est fixée à zéro.

@@ -15,6 +15,53 @@ Prévoir environ 12 Go libres pendant l'extraction. Les ZIP et Parquet restent d
 ignoré par Git. Le script réutilise les Parquet existants et supprime uniquement ses CSV intermédiaires.
 Les heures locales et les deux formats de présence sont normalisés sans joindre les identifiants actuels.
 
+## Pipeline de Membre 2
+
+Les commandes suivantes utilisent les événements réels de 2019. Le batch d'équipe, les sources
+Kafka et les tables `silver/sensors` et `gold/occupation` restent indépendants.
+
+```bash
+python scripts/archive_counts.py
+docker compose run --rm --no-deps -e SPARK_DRIVER_MEMORY=4g batch python -m parksense.jobs.archive_batch
+docker compose run --rm --no-deps -e SPARK_DRIVER_MEMORY=4g batch python -m parksense.jobs.gold_occupation
+docker compose run --rm --no-deps -e SPARK_DRIVER_MEMORY=4g batch python -m parksense.jobs.profile_labels
+```
+
+DuckDB reconstruit les intervalles par jour et écrit douze fichiers mensuels dans
+`data/tmp/melbourne/counts_2019`. Spark applique les règles de fuseau horaire, contrôle les 365 jours,
+les décomptes et l'unicité, puis remplace la table Delta `silver/archive_2019_counts`.
+
+| Colonne | Signification |
+|---|---|
+| `source` | Toujours `melbourne_archive` |
+| `zone_id`, `street` | Segment historique préfixé par `archive:` et nom de rue |
+| `observed_at`, `observed_local` | Instant UTC et heure murale à Melbourne |
+| `hour`, `dow` | Heure locale et jour de semaine, lundi = 1 |
+| `active_bays`, `occupied_bays` | Places actives et places occupées parmi elles à cet instant |
+| `split` | train, validation, test ou replay selon la date locale |
+
+La clé est le couple segment–instant. Le cube `gold/archive_2019_occupation` couvre l'année entière.
+Pour chaque niveau il divise la somme des places occupées par celle des places actives. Le ML part de
+Silver et garde seulement les segments avec au moins cinq places actives. Les deux instants d'un exemple
+doivent appartenir à la même partition. Les dates 2020 ne servent qu'au diagnostic de dérive.
+
+| Période | Lignes Silver | Exemples à +30 min | Part des cibles saturées |
+|---|---:|---:|---:|
+| Janvier–septembre | 23 626 264 | 17 276 363 | 8,953 % |
+| Octobre | 2 766 780 | 2 038 173 | 8,129 % |
+| Novembre | 2 732 529 | 2 025 237 | 8,959 % |
+| Décembre | 2 829 213 | Réservé au rejeu | — |
+
+Chaque niveau Gold totalise 418 123 267 observations actives, dont 195 076 343 occupées.
+Ces volumes sont des relevés reconstruits à cinq minutes. Un événement source peut donc donner
+plusieurs observations. Ne pas sommer les six niveaux du cube.
+
+Après préparation du 2 décembre ci-dessous, vérifier la parité et les totaux via
+`docker compose run --rm --no-deps batch python tests/integration/check_archive.py`.
+Pour entraîner les trois modèles sur janvier–septembre et les comparer sur octobre,
+lancer `docker compose run --rm --no-deps -e SPARK_DRIVER_MEMORY=4g batch python -m parksense.jobs.compare_models`.
+Cette commande laisse novembre hors de la sélection et décembre au rejeu.
+
 ## Contrôle et dérive des données
 
 Exécuter `python scripts/archive_drift.py` après la préparation.
@@ -66,7 +113,7 @@ Les instants vérifient début ≤ instant < fin. Un trou reste inconnu. Une pla
 distincts au même instant est écartée. Les heures locales ambiguës ou inexistantes sont ignorées.
 Les intervalles de plus de sept jours sont marqués inactifs après sept jours, par convention du projet.
 
-Le 2 décembre 2019, Spark retrouve 1 288 215 couples place–instant uniques sur 288 instants,
-4 558 places et 320 segments. Chaque niveau Gold compte 1 287 927 relevés actifs.
+Le 2 décembre 2019, Spark retrouve 1 287 742 couples place–instant uniques sur 288 instants
+et 320 segments. Chaque niveau Gold compte 1 287 454 relevés actifs.
 Sur 67 480 exemples à 30 minutes, 4 291 sont positifs. Cette journée reste réservée à la démonstration.
 Le job ne publie rien dans Kafka et ne modifie pas les tables Silver de l'équipe.

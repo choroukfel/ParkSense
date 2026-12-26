@@ -1,7 +1,7 @@
 """Fréquence de la saturation parmi les exemples utilisables par le modèle."""
 from pyspark.sql import functions as F
 
-from parksense.features import training_examples, zone_features
+from parksense.features import archive_examples, training_examples, zone_features
 from parksense.jobs.compare_models import chronological_split
 
 
@@ -21,8 +21,20 @@ def profile(sensors):
 
 
 if __name__ == "__main__":
+    import argparse
     from parksense import spark as sp
     from parksense.config import table
+    from parksense.jobs.archive_batch import SILVER
 
-    spark = sp.get_spark("profile-labels")
-    profile(sp.read(spark, table("silver", "sensors"))).show(truncate=False)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--simulation", action="store_true")
+    args = parser.parse_args()
+    spark = sp.get_spark("profile-labels", shuffle=96)
+    if args.simulation:
+        profile(sp.read(spark, table("silver", "sensors"))).show(truncate=False)
+    else:
+        counts = sp.read(spark, table("silver", SILVER))
+        archive_examples(counts).groupBy("split").agg(
+            F.count("*").alias("examples"), F.sum("label").alias("saturated"),
+            F.round(100 * F.avg("label"), 3).alias("pct_saturated")).show()
+    spark.stop()
