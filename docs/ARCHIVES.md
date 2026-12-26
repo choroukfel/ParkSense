@@ -50,3 +50,23 @@ Les écarts sont calculés avant arrondi. Ce groupe privilégie les capteurs bie
 Le calendrier, les changements d'heure et la disponibilité des capteurs peuvent peser sur les résultats.
 La baisse observée ne suffit à établir ni sa cause ni une dégradation du modèle. Pour vérifier cette
 dernière, il faudra évaluer un modèle figé sur les deux périodes hors entraînement.
+
+## Reconstruire une journée avec Spark
+
+```bash
+docker compose run --rm --no-deps -T batch python -m parksense.jobs.archive_day 2019-12-02
+```
+
+Le job remplace seulement le répertoire Parquet du jour demandé sous
+`/lake/landing/archive_2019/<période>/day=AAAA-MM-JJ`. Les périodes sont train (janvier à septembre),
+validation (octobre), test (novembre) et replay (décembre). Construire les cibles dans chaque période
+séparément afin de ne jamais utiliser un résultat futur de la période suivante.
+
+Les instants vérifient début ≤ instant < fin. Un trou reste inconnu. Une place avec plusieurs états
+distincts au même instant est écartée. Les heures locales ambiguës ou inexistantes sont ignorées.
+Les intervalles de plus de sept jours sont marqués inactifs après sept jours, par convention du projet.
+
+Le 2 décembre 2019, Spark retrouve 1 288 215 couples place–instant uniques sur 288 instants,
+4 558 places et 320 segments. Chaque niveau Gold compte 1 287 927 relevés actifs.
+Sur 67 480 exemples à 30 minutes, 4 291 sont positifs. Cette journée reste réservée à la démonstration.
+Le job ne publie rien dans Kafka et ne modifie pas les tables Silver de l'équipe.

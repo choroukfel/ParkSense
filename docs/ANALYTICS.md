@@ -11,8 +11,7 @@ Contrôle exploratoire sur le premier Mio du ZIP décompressé en flux, dernièr
 Sur 48 couples distincts place/rue, un seul identifiant figure dans `data/reference/bays.csv`.
 Le numéro 5924 correspond à Pelham Street en 2019 et St Andrews Place dans le référentiel actuel.
 Cet échantillon ne mesure pas la couverture globale. Éviter de joindre directement `BayId` à `kerbside_id`.
-Il reste à vérifier un référentiel historique, reconstruire les états sur une grille de temps à partir des
-intervalles et conserver les lacunes comme inconnues. Séparer les résultats historiques des essais simulés.
+Le [traitement des archives](ARCHIVES.md) utilise ses propres segments et reste séparé des essais simulés.
 
 ## Vérifier sans démarrer Kafka
 

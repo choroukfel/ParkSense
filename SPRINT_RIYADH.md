@@ -20,7 +20,8 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 
 - [x] Vérifier la disponibilité du CSV historique officiel de 2019 et inspecter les identifiants sur un échantillon.
 - [x] Définir des segments historiques indépendants du référentiel actuel. En 2019, 4 973 places sur 5 013 possèdent un segment renseigné et stable.
-- [ ] Reconstruire les relevés depuis les intervalles réels et les évaluer séparément des simulations.
+- [x] Reconstruire les relevés réels et vérifier le cube et les cibles sur le 2 décembre 2019.
+- [ ] Préparer les partitions historiques par période et entraîner les modèles sur janvier–septembre.
 
 - [x] Mesurer la fréquence de saturation sur sept jours simulés au pas de 30 minutes. Découpage initial 80/20, 856 sur 53 872 en entraînement (1,589 %) et 219 sur 13 516 en test (1,620 %).
 - [ ] Séparer entraînement, validation et test en protégeant les deux frontières temporelles.
@@ -39,7 +40,7 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 
 - [x] Vérifier les archives 2019 et janvier–mai 2020 et normaliser les événements en Parquet (42 672 743 et 14 165 825 lignes).
 - [x] Filtrer les chevauchements et les mois insuffisamment couverts, contrôler la stabilité géographique.
-- [ ] Réserver décembre 2019 au rejeu en conservant les dates historiques. Vitesse à décider.
+- [x] Réserver décembre 2019 au rejeu en conservant les dates historiques. Vitesse à décider.
 - [x] Comparer les mêmes mois sur 1 299 emplacements communs. Voir [les résultats](docs/ARCHIVES.md).
 - [ ] Mesurer séparément la dégradation éventuelle du modèle figé sur 2020.
 

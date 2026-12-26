@@ -99,7 +99,7 @@ Pendant un rejeu, arrêter NiFi (`docker compose stop nifi`) évite de mélanger
 
 | Réel | Simulé ou supposé |
 |---|---|
-| 6 324 capteurs, positions, zones, rues, panneaux (open data de Melbourne) | Historique d'occupation simulé. [L'archive réelle de 2019](docs/ANALYTICS.md#historique-réel) reste à intégrer. |
+| 6 324 capteurs, positions, zones, rues, panneaux et [archives 2019–2020](docs/ARCHIVES.md) traitées séparément | Historique d'occupation du batch par défaut |
 | Relevés de l'API en direct | Forme des profils horaires, effets de la météo et des jours fériés |
 | Météo (Open-Meteo), jours fériés de l'État de Victoria | Amendes, plaques et agents (Faker) |
 | Niveau d'occupation par zone et capteurs dormants (photo du flux) | Tarifs horaires, absents des données publiées |
