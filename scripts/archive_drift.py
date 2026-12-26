@@ -5,7 +5,7 @@ from prepare_archives import ROOT
 
 
 def summarize(db, year):
-    # Mesurer la qualit? avant tout filtre permet de voir combien de lignes posent probl?me.
+    # Mesurer la qualité avant tout filtre permet de voir combien de lignes posent problème.
     path = (ROOT / f"events_{year}.parquet").as_posix()
     db.execute(f"CREATE OR REPLACE VIEW events AS SELECT * FROM read_parquet('{path}')")
     print(year, "total, places, début, fin, dates absentes, durées invalides, états absents, segments renseignés",
@@ -31,8 +31,8 @@ def summarize(db, year):
     # Ne pondérer ni les places ni les périodes par leur nombre de changements.
     # Les bornes sont locales, identiques pour les cinq mois des deux années.
     # clipped limite les intervalles aux 25 premiers jours de chaque mois (mai 2020 est incomplet).
-    # ordered compare chaque intervalle aux pr?c?dents et au suivant pour supprimer les chevauchements.
-    # Une place observ?e moins de 80 % du temps serait difficile ? comparer entre les ann?es.
+    # ordered compare chaque intervalle aux précédents et au suivant pour supprimer les chevauchements.
+    # Une place observée moins de 80 % du temps serait difficile à comparer entre les années.
     db.execute(f"""
         CREATE OR REPLACE TEMP TABLE monthly_{year} AS
         WITH clipped AS (
@@ -66,8 +66,8 @@ if __name__ == "__main__":
                                 "temp_directory": str(ROOT / "work")}) as db:
         for year in (2019, 2020):
             summarize(db, year)
-        # Garder uniquement les places appari?es sur les cinq mois. Sinon un changement de quartier
-        # dans l'?chantillon pourrait ressembler ? une ?volution de la demande.
+        # Garder uniquement les places appariées sur les cinq mois. Sinon un changement de quartier
+        # dans l'échantillon pourrait ressembler à une évolution de la demande.
         results = db.execute("""
             WITH pairs AS (
               SELECT m, a.rate AS r19, b.rate AS r20,

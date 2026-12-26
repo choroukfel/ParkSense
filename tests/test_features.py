@@ -5,7 +5,7 @@ from parksense.features import FEATURE_COLUMNS, training_examples, zone_features
 
 def test_zone_features_and_labels(spark):
     start = datetime(2026, 2, 1, 13)
-    # ? 30 min, 9/10 donne 0. ? 60 min, 5/5 donne 1. La mesure ? 95 min ne remplace pas celle ? 90 min.
+    # À 30 min, 9/10 donne 0. À 60 min, 5/5 donne 1. La mesure à 95 min ne remplace pas celle à 90 min.
     rows = []
     for source, zone, minute, count, occupied in [
         ("history", 7, 0, 5, 3), ("history", 7, 30, 10, 9), ("history", 7, 60, 5, 5),

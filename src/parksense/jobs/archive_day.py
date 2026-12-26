@@ -9,8 +9,8 @@ from parksense.config import SENSOR_ACTIVE_DAYS, TZ, table
 
 def archive_times(rows):
     """Heure locale de l'archive, en session UTC. Écarte les heures ambiguës et inexistantes."""
-    # Spark stocke les instants en UTC. L'heure de Melbourne sert au jour de semaine et ? l'heure de pointe.
-    # Si deux instants UTC donnent la m?me heure locale, le CSV ne permet pas de les distinguer.
+    # Spark stocke les instants en UTC. L'heure de Melbourne sert au jour de semaine et à l'heure de pointe.
+    # Si deux instants UTC donnent la même heure locale, le CSV ne permet pas de les distinguer.
     local = F.col("observed_local")
     utc = F.col("observed_at")
     hour = F.expr("INTERVAL 1 HOUR")
@@ -41,14 +41,14 @@ def snapshots(events, day):
     # que les états non ambigus pour une place à l'instant exact du relevé.
     first = F.greatest(start, "start_local")
     last = F.least(stop, "end_local")
-    # Exemple : de 08:02 ? 08:15, les instants valides sont 08:05 et 08:10.
-    # Retirer une seconde de la borne finale ?vite de compter deux fois le changement d'?tat.
+    # Exemple : de 08:02 à 08:15, les instants valides sont 08:05 et 08:10.
+    # Retirer une seconde de la borne finale évite de compter deux fois le changement d'état.
     ticks = F.sequence((F.ceil(first.cast("long") / 300) * 300).cast("long"),
                        last.cast("long") - 1, F.lit(300))
     segment = F.concat_ws(":", F.lit("archive"), "street_id",
                           F.least("cross_a", "cross_b"), F.greatest("cross_a", "cross_b"))
-    # distinct retire les copies identiques. La fen?tre compte ensuite les versions encore en conflit.
-    # On ignore le cr?neau litigieux au lieu de choisir arbitrairement un ?tat.
+    # distinct retire les copies identiques. La fenêtre compte ensuite les versions encore en conflit.
+    # On ignore le créneau litigieux au lieu de choisir arbitrairement un état.
     observations = (valid.filter(F.ceil(first.cast("long") / 300) * 300 < last.cast("long"))
                     .select("bay_id", "street", "occupied", segment.alias("zone_id"),
                             "start_local", F.ceil(F.col("end_local").cast("long") / 300).alias("stop_tick"),
@@ -64,7 +64,7 @@ def snapshots(events, day):
                     .alias("is_active_sensor")))
 
 
-# On s?pare les p?riodes avant l'apprentissage. Toute journ?e de d?cembre reste disponible pour la d?mo.
+# On sépare les périodes avant l'apprentissage. Toute journée de décembre reste disponible pour la démo.
 def period(day):
     if day.year != 2019:
         raise ValueError("Seule l'année 2019 est prévue pour ce découpage")
@@ -77,7 +77,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("day", type=date.fromisoformat)
     day = parser.parse_args().day
-    # Relancer ce job ne remplace que la journ?e demand?e, dans son propre dossier.
+    # Relancer ce job ne remplace que la journée demandée, dans son propre dossier.
     destination = table("landing", f"archive_2019/{period(day)}/day={day}")
     spark = sp.get_spark("archive-day")
     events = spark.read.parquet("/app/data/tmp/melbourne/events_2019.parquet")

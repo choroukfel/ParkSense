@@ -4,7 +4,7 @@ from pyspark.sql import DataFrame
 
 def occupation_cube(sensors: DataFrame) -> DataFrame:
     """Par source et zone, détail par rue et totaux horaires, journaliers et mensuels."""
-    # Un relev? individuel contribue pour une place active et z?ro ou une place occup?e.
+    # Un relevé individuel contribue pour une place active et zéro ou une place occupée.
     return cube_from_counts(sensors.filter("is_active_sensor").selectExpr(
         "source", "zone_id", "street", "observed_local", "hour",
         "1 AS active_bays", "CAST(is_occupied AS INT) AS occupied_bays"))
@@ -42,7 +42,7 @@ if __name__ == "__main__":
     parser.add_argument("--team", action="store_true", help="Lire le Silver courant de l'équipe")
     args = parser.parse_args()
     spark = sp.get_spark("gold-occupation", shuffle=64)
-    # Les tables de destination diff?rent pour pr?server le cube de l'?quipe.
+    # Les tables de destination diffèrent pour préserver le cube de l'équipe.
     if args.team:
         sp.overwrite(occupation_cube(sp.read(spark, table("silver", "sensors"))), table("gold", "occupation"))
     else:

@@ -6,13 +6,13 @@ from parksense.jobs.compare_models import chronological_split
 
 
 def profile(sensors):
-    # Cette fonction couvre le simulateur. Les archives r?elles ont d?j? leurs p?riodes d?finies.
+    # Cette fonction couvre le simulateur. Les archives réelles ont déjà leurs périodes définies.
     examples = training_examples(zone_features(sensors.filter("source = 'history'"))).cache()
     try:
         train, test = chronological_split(examples)
         rows = train.withColumn("period", F.lit("train")).unionByName(
             test.withColumn("period", F.lit("test")))
-        # Chaque label vaut 0 ou 1. Leur somme compte les saturations et leur moyenne donne la fr?quence.
+        # Chaque label vaut 0 ou 1. Leur somme compte les saturations et leur moyenne donne la fréquence.
         stats = (rows.groupBy("period")
                  .agg(F.count("*").alias("examples"), F.sum("label").cast("long").alias("saturated"),
                       F.round(100 * F.avg("label"), 3).alias("pct_saturated"))
@@ -35,7 +35,7 @@ if __name__ == "__main__":
     if args.simulation:
         profile(sp.read(spark, table("silver", "sensors"))).show(truncate=False)
     else:
-        # Compter apr?s la jointure ? +30 minutes mesure le d?s?quilibre r?ellement vu par le mod?le.
+        # Compter après la jointure à +30 minutes mesure le déséquilibre réellement vu par le modèle.
         counts = sp.read(spark, table("silver", SILVER))
         archive_examples(counts).groupBy("split").agg(
             F.count("*").alias("examples"), F.sum("label").alias("saturated"),

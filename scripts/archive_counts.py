@@ -8,13 +8,13 @@ from prepare_archives import ROOT
 
 
 def month_counts(db, month):
-    # On traite un seul mois ? la fois pour limiter l'espace temporaire.
+    # On traite un seul mois à la fois pour limiter l'espace temporaire.
     day = date(2019, month, 1)
     days = calendar.monthrange(day.year, month)[1]
     stop = day + timedelta(days=days)
-    # Une place se trouve entre deux rues. Trier leurs identifiants donne le m?me segment dans les deux sens.
-    # Le mois retient aussi un stationnement commenc? en fin de mois pr?c?dent.
-    # Un cr?neau (tick) dure 300 secondes. De 10 h 02 ? 10 h 10, seul 10 h 05 est inclus.
+    # Une place se trouve entre deux rues. Trier leurs identifiants donne le même segment dans les deux sens.
+    # Le mois retient aussi un stationnement commencé en fin de mois précédent.
+    # Un créneau (tick) dure 300 secondes. De 10 h 02 à 10 h 10, seul 10 h 05 est inclus.
     db.execute("""
         CREATE OR REPLACE TEMP TABLE intervals AS
         SELECT DISTINCT bay_id, street,
@@ -28,12 +28,12 @@ def month_counts(db, month):
     """, [stop, day])
     db.execute("DROP TABLE IF EXISTS counts")
     for offset in range(days):
-        # 24 ? 12 = 288 cr?neaux locaux par jour avant correction des changements d'heure dans Spark.
+        # 24 × 12 = 288 créneaux locaux par jour avant correction des changements d'heure dans Spark.
         lo = (day + timedelta(days=offset) - date(1970, 1, 1)).days * 288
         action = "INSERT INTO counts" if offset else "CREATE TEMP TABLE counts AS"
-        # unnest d?veloppe chaque intervalle en cr?neaux. HAVING retire les ?tats contradictoires.
-        # Une fois la place unique, la somme des 0 et 1 donne le nombre de places occup?es.
-        # Comme dans le rejeu, on ?carte les ?tats inchang?s depuis plus de sept jours.
+        # unnest développe chaque intervalle en créneaux. HAVING retire les états contradictoires.
+        # Une fois la place unique, la somme des 0 et 1 donne le nombre de places occupées.
+        # Comme dans le rejeu, on écarte les états inchangés depuis plus de sept jours.
         db.execute(action + """
             WITH ticks AS (
               SELECT bay_id, street, zone_id, start_local, occupied,

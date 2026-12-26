@@ -11,28 +11,28 @@ ARCHIVES = {2019: "7pgd-bdf2", 2020: "4n3a-s6rn"}
 
 
 def prepare(db, year, code):
-    # Chaque code d?signe un ZIP officiel. Garder le fichier local permet de refaire la conversion hors ligne.
+    # Chaque code désigne un ZIP officiel. Garder le fichier local permet de refaire la conversion hors ligne.
     archive = ROOT / f"{code}.zip"
     target = ROOT / f"events_{year}.parquet"
     if target.exists():
         return
     if not archive.exists():
         url = f"https://opendatasoft-s3.s3.amazonaws.com/downloads/archive/{code}.zip"
-        # Un t?l?chargement interrompu reste en .part pour ?viter de lire une archive incompl?te.
+        # Un téléchargement interrompu reste en .part pour éviter de lire une archive incomplète.
         part = archive.with_suffix(".part")
         with urlopen(url, timeout=120) as source, part.open("wb") as dest:
             shutil.copyfileobj(source, dest, 1024**2)
         part.replace(archive)
     csv = ROOT / f"events_{year}.csv"
     with ZipFile(archive) as z:
-        # Les ZIP contiennent aussi une copie de m?tadonn?es macOS. Un seul vrai CSV est attendu.
+        # Les ZIP contiennent aussi une copie de métadonnées macOS. Un seul vrai CSV est attendu.
         member, = [m for m in z.namelist() if m.lower().endswith(".csv") and not m.startswith("__MACOSX/")]
         if not csv.exists() or csv.stat().st_size != z.getinfo(member).file_size:
             with z.open(member) as source, csv.open("wb") as dest:
                 shutil.copyfileobj(source, dest, 1024**2)
     print(year, member, csv.stat().st_size, flush=True)
     part = target.with_suffix(".parquet.tmp")
-    # Une ligne repr?sente l'?tat d'une place entre deux heures locales. Les dates sont au format am?ricain.
+    # Une ligne représente l'état d'une place entre deux heures locales. Les dates sont au format américain.
     # Les conversions try_* rendent les valeurs illisibles nulles afin de pouvoir les compter dans l'audit.
     db.execute(f"""
         COPY (
@@ -46,7 +46,7 @@ def prepare(db, year, code):
         ) TO '{part.as_posix()}' (FORMAT PARQUET, COMPRESSION ZSTD)
     """)
     print(year, db.fetchall(), flush=True)
-    # Publier le Parquet seulement apr?s la conversion compl?te. Le ZIP reste disponible.
+    # Publier le Parquet seulement après la conversion complète. Le ZIP reste disponible.
     part.replace(target)
     csv.unlink()
 

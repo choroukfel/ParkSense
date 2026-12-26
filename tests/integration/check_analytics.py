@@ -9,7 +9,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--profile-week", action="store_true", help="Mesurer les classes sur sept jours")
     args = parser.parse_args()
-    # Le test ?crit dans un dossier jetable afin de ne pas modifier le lake de l'?quipe.
+    # Le test écrit dans un dossier jetable afin de ne pas modifier le lake de l'équipe.
     with TemporaryDirectory() as root:
         os.environ["LAKE_ROOT"] = root
         from parksense import quality, silver, spark as sp
@@ -26,7 +26,7 @@ def main():
         raw = spark.read.parquet(table("landing", "sensors_history")).withColumn("_ingested_at", F.current_timestamp())
         bays = spark.read.csv("/app/data/reference/bays.csv", header=True, inferSchema=True)
         prepared = silver.prepare_sensors(silver.from_history(raw), bays)
-        # Simuler aussi les contr?les de Membre 1 avant de calculer les taux.
+        # Simuler aussi les contrôles de Membre 1 avant de calculer les taux.
         tagged = quality.tag(prepared, quality.SENSOR_RULES, ["kerbside_id", "observed_at"])
         # Les restrictions ne sont utilisées ni dans le cube ni dans ces variables.
         grid = spark.createDataFrame([], "zone_id int, dow int, hour int, restriction_type string, max_stay_minutes int")
@@ -46,7 +46,7 @@ def main():
         totals = cube.groupBy("period", "is_zone_total").agg(F.sum("readings").alias("n")).collect()
         assert len(totals) == 6 and all(r.n == active for r in totals)
         print("Relevés actifs par niveau :", active)
-        # Ces petits mod?les v?rifient la cha?ne. Leurs scores ne servent pas ? choisir le mod?le final.
+        # Ces petits modèles vérifient la chaîne. Leurs scores ne servent pas à choisir le modèle final.
         scores = compare(sensors, trees=3, iterations=2)
         assert set(scores) == {"persistence", "logistic_regression", "random_forest", "gbt"}
         assert all(0 <= v <= 1 for result in scores.values() for v in result.values())

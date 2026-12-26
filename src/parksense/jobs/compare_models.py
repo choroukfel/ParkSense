@@ -17,7 +17,7 @@ def chronological_split(examples):
     first, last = examples.select(F.min("observed_at"), F.max("observed_at")).first()
     if first is None or first == last:
         raise ValueError("Historique insuffisant pour une séparation chronologique")
-    # D?coupage du simulateur uniquement. Laisser un horizon de s?curit? avant la fronti?re.
+    # Découpage du simulateur uniquement. Laisser un horizon de sécurité avant la frontière.
     cutoff = first + (last - first) * 0.8
     horizon = F.expr(f"INTERVAL {HORIZON_MINUTES} MINUTES")
     return (examples.filter(F.col("observed_at") + horizon < cutoff),
@@ -26,14 +26,14 @@ def chronological_split(examples):
 
 def metrics(predictions):
     """Précision, rappel et F1 de la classe saturée. AUC ROC sur le score continu."""
-    # Chaque cl? est un couple (r?alit?, pr?diction). On rapatrie au plus quatre compteurs.
+    # Chaque clé est un couple (réalité, prédiction). On rapatrie au plus quatre compteurs.
     counts = {(r.label, r.prediction): r["count"]
               for r in predictions.groupBy("label", "prediction").count().collect()}
-    # tp = alerte correcte, fp = fausse alerte, fn = saturation manqu?e.
+    # tp = alerte correcte, fp = fausse alerte, fn = saturation manquée.
     tp = counts.get((1, 1), 0)
     fp = counts.get((0, 1), 0)
     fn = counts.get((1, 0), 0)
-    # L'AUC mesure le classement des scores. Pr?cision, rappel et F1 d?pendent aussi du seuil.
+    # L'AUC mesure le classement des scores. Précision, rappel et F1 dépendent aussi du seuil.
     auc = BinaryClassificationEvaluator(rawPredictionCol="score", metricName="areaUnderROC").evaluate(predictions)
     return {"auc": auc, "precision": tp / max(tp + fp, 1), "recall": tp / max(tp + fn, 1),
             "f1": 2 * tp / max(2 * tp + fp + fn, 1)}
@@ -45,7 +45,7 @@ def compare(sensors, *, trees=30, iterations=15):
 
 
 def compare_examples(rows, *, trees=30, iterations=15):
-    # MLlib attend un vecteur nomm? features pour chaque exemple. La cible reste dans label.
+    # MLlib attend un vecteur nommé features pour chaque exemple. La cible reste dans label.
     assembler = VectorAssembler(inputCols=FEATURE_COLUMNS, outputCol="features")
     split = ["split"] if "split" in rows.columns else []
     examples = assembler.transform(rows).select(
@@ -59,26 +59,26 @@ def compare_examples(rows, *, trees=30, iterations=15):
         for name, part in (("entraînement", train), ("évaluation", test)):
             if part.select("label").distinct().count() != 2:
                 raise ValueError(f"Les deux classes sont requises pour le lot de {name}")
-        # La persistance suppose que l'?tat dans 30 minutes sera celui que l'on observe maintenant.
+        # La persistance suppose que l'état dans 30 minutes sera celui que l'on observe maintenant.
         current = (F.col("occupancy_rate") > SATURATION_THRESHOLD).cast("double")
         results = {"persistence": metrics(test.select("label", current.alias("prediction"),
                                                      F.col("occupancy_rate").alias("score")))}
-        # La r?gression apprend des coefficients. La for?t combine des arbres ind?pendants.
-        # Le boosting (GBT) ajoute des arbres successifs pour corriger les erreurs pr?c?dentes.
+        # La régression apprend des coefficients. La forêt combine des arbres indépendants.
+        # Le boosting (GBT) ajoute des arbres successifs pour corriger les erreurs précédentes.
         for name, estimator in [
             ("logistic_regression", LogisticRegression(maxIter=50)),
             ("random_forest", RandomForestClassifier(numTrees=trees, seed=42)),
             ("gbt", GBTClassifier(maxIter=iterations, seed=42)),
         ]:
-            # fit apprend sur le pass?. transform applique les param?tres appris ? la p?riode suivante.
-            # probability[1] est le score de la classe satur?e.
+            # fit apprend sur le passé. transform applique les paramètres appris à la période suivante.
+            # probability[1] est le score de la classe saturée.
             model = estimator.fit(train)
             predictions = model.transform(test).select(
                 "label", "prediction", vector_to_array("probability")[1].alias("score"))
             results[name] = metrics(predictions)
         return results
     finally:
-        # Lib?rer la m?moire du cache, m?me si un mod?le ?choue.
+        # Libérer la mémoire du cache, même si un modèle échoue.
         examples.unpersist()
 
 
