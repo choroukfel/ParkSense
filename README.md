@@ -13,6 +13,9 @@ Projet EMSI, module Processus Décisionnel Big Data. Architecture Lambda, lakeho
 | [Cube Gold, variables et comparaison MLlib](docs/ANALYTICS.md) | Membre 2 | batch implémenté, registre MLflow et scoring en streaming à faire |
 | DAG Airflow, dashboards, catalogue, RGPD | Membre 3 | à faire (services prêts dans le compose) |
 
+Pour découvrir le code de Membre 2, suivre [une zone de 10 h à 10 h 30](docs/COMPRENDRE_MEMBRE2.md),
+puis consulter [les résultats de novembre 2019](docs/ARCHIVES.md#entraînement-et-test-final).
+
 À lire avant de coder : [guide de l'équipe](docs/GUIDE_EQUIPE.md) et [contrat de données](docs/CONTRAT_DE_DONNEES.md).
 Vérification exigence par exigence : [conformité de la partie Membre 1](docs/CONFORMITE_MEMBRE1.md).
 

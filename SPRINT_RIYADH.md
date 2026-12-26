@@ -25,12 +25,13 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 - [x] Publier les quatre partitions Silver et le cube Gold des archives sans modifier les tables de Membre 1.
 - [x] Vérifier les six niveaux Gold sur 365 jours et les 92 016 décomptes du 2 décembre avant transport Kafka.
 - [x] Tester les trois modèles sur le schéma réel avec entraînement le 2 septembre et validation le 7 octobre (forêt de 3 arbres, GBT de 2 itérations). Essai technique uniquement.
-- [ ] Entraîner les modèles sur janvier–septembre 2019.
+- [x] Commenter les scripts, les jobs et les tests de Membre 2. [Guide de lecture](docs/COMPRENDRE_MEMBRE2.md).
+- [x] Entraîner les modèles sur janvier–septembre 2019 avec 17 276 363 exemples représentés par leurs fréquences.
 
 - [x] Mesurer la fréquence de saturation sur sept jours simulés au pas de 30 minutes. Découpage initial 80/20, 856 sur 53 872 en entraînement (1,589 %) et 219 sur 13 516 en test (1,620 %).
 - [x] Séparer entraînement, validation et test en protégeant les frontières temporelles et réserver décembre au rejeu.
-- [ ] Choisir le seuil sur la validation et comparer avec une pondération des classes.
-- [ ] Évaluer sur le test réservé, comparer à la persistance et documenter les limites des données simulées.
+- [x] Choisir le seuil sur octobre et comparer six variantes avec ou sans rééquilibrage.
+- [x] Recharger le GBT équilibré et le comparer à la persistance sur novembre. [Résultats](docs/ARCHIVES.md#entraînement-et-test-final).
 - [ ] Enregistrer les expériences et le modèle retenu dans MLflow, vérifier son rechargement.
 
 ## 4. Scoring en continu

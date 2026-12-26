@@ -62,6 +62,56 @@ Pour entraîner les trois modèles sur janvier–septembre et les comparer sur o
 lancer `docker compose run --rm --no-deps -e SPARK_DRIVER_MEMORY=4g batch python -m parksense.jobs.compare_models`.
 Cette commande laisse novembre hors de la sélection et décembre au rejeu.
 
+## Entraînement et test final
+
+Le [guide de lecture](COMPRENDRE_MEMBRE2.md) explique les calculs sur un exemple. Pour reproduire le
+protocole complet avec un nouvel identifiant de campagne, après publication de Silver, exécuter
+
+```bash
+docker compose run --rm --no-deps -T -e SPARK_DRIVER_MEMORY=4g -e SPARK_CORES=4 batch python -m parksense.jobs.prepare_training riyadh-02
+docker compose run --rm --no-deps -T -e SPARK_DRIVER_MEMORY=4g -e SPARK_CORES=4 batch python -m parksense.jobs.train_archive riyadh-02
+```
+
+La campagne `riyadh-01` utilise les 17 276 363 exemples de janvier à septembre. On conserve leur
+fréquence en regroupant les entrées et cibles identiques (314 303 groupes). Cette représentation
+réduit la mémoire nécessaire. Les arbres peuvent différer d'un apprentissage sur les lignes dépliées,
+notamment parce que la forêt tire des groupes et que les seuils de coupure peuvent changer.
+Pour chaque variante équilibrée, on multiplie la fréquence par un coefficient qui donne à chacune
+des deux classes la moitié du poids total. Pour évaluer, seules les fréquences réelles comptent.
+
+### Choix sur octobre
+
+On teste chaque score distinct comme seuil d'alerte sur octobre et on maximise le F1 de la classe
+saturée. En cas d'égalité, on conserve le seuil le plus élevé. Les scores équilibrés ne sont pas des
+probabilités calibrées de saturation.
+
+| Modèle | Poids | F1 au seuil 0,5 | Seuil choisi | F1 après réglage |
+|---|---|---:|---:|---:|
+| Régression logistique | Fréquences | 46,17 % | 0,3498 | 57,40 % |
+| Régression logistique | Équilibrés | 44,74 % | 0,8194 | 55,43 % |
+| Random Forest | Fréquences | 55,48 % | 0,3747 | 58,49 % |
+| Random Forest | Équilibrés | 47,59 % | 0,8086 | 57,90 % |
+| GBT | Fréquences | 54,76 % | 0,2830 | 59,00 % |
+| GBT | Équilibrés | 47,93 % | 0,7951 | 59,06 % |
+
+### Test sur novembre
+
+Le modèle sélectionné est rechargé depuis `/lake/silver/models_2019/riyadh-01/gbt_balanced`.
+Pour reproduire la décision, utiliser `probability[1] >= 0.7951047284050488`. La colonne
+`prediction` par défaut de MLlib n'applique pas ce réglage externe. Les six variables dans l'ordre,
+le seuil exact et les effectifs sont conservés dans [le rapport JSON](resultats_riyadh_01.json).
+
+| Méthode | AUC ROC | Précision | Rappel | F1 |
+|---|---:|---:|---:|---:|
+| Persistance | 0,9305 | 61,58 % | 61,51 % | 61,55 % |
+| GBT équilibré | 0,9406 | 59,25 % | 64,87 % | 61,93 % |
+
+Sur 2 025 237 exemples, le GBT détecte 117 706 saturations contre 111 603 pour la persistance.
+Il produit 80 967 fausses alertes contre 69 624. Son gain de F1 est de 0,39 point avant arrondi.
+Les alertes portent sur des couples zone–instant espacés de cinq minutes. Plusieurs alertes peuvent
+donc concerner le même épisode de saturation. Ces résultats historiques ne garantissent pas les
+performances sur le flux actuel.
+
 ## Contrôle et dérive des données
 
 Exécuter `python scripts/archive_drift.py` après la préparation.
