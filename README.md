@@ -10,7 +10,7 @@ Projet EMSI, module Processus Décisionnel Big Data. Architecture Lambda, lakeho
 | Partie | Responsable | État |
 |---|---|---|
 | Ingestion, Bronze, Silver, qualité, `docker-compose.yml` | Membre 1 | fait |
-| Cube Gold, features, modèles MLlib, scoring en streaming | Membre 2 | à faire |
+| [Cube Gold, variables et comparaison MLlib](docs/ANALYTICS.md) | Membre 2 | batch implémenté, registre MLflow et scoring en streaming à faire |
 | DAG Airflow, dashboards, catalogue, RGPD | Membre 3 | à faire (services prêts dans le compose) |
 
 À lire avant de coder : [guide de l'équipe](docs/GUIDE_EQUIPE.md) et [contrat de données](docs/CONTRAT_DE_DONNEES.md).
