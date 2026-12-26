@@ -35,6 +35,14 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 - [ ] Vérifier la parité batch/streaming, le rejeu et la reprise après arrêt.
 - [ ] Documenter les commandes de démonstration et le contrat des prévisions pour le Membre 3.
 
+## 5. Archives Melbourne et dérive
+
+- [ ] Vérifier les archives 2019 et janvier–mai 2020 et normaliser les événements en Parquet.
+- [ ] Mesurer les lacunes, les chevauchements et la stabilité géographique.
+- [ ] Réserver décembre 2019 au rejeu en conservant les dates historiques. Vitesse à décider.
+- [ ] Comparer les mêmes mois et les mêmes emplacements de 2019 et 2020.
+- [ ] Mesurer séparément la dégradation éventuelle du modèle figé sur 2020.
+
 ## Livraison
 
-Pour chaque étape, vérifier le résultat, cocher la tâche, créer un commit ciblé et pousser uniquement ce commit sur la branche. Vérifier le SHA distant avant la suite. Les commandes de test figurent dans [le guide Analytics](docs/ANALYTICS.md).
+Pour chaque étape, vérifier le résultat, cocher la tâche et créer un commit local ciblé. Aucun push sans demande explicite. Les commandes de test figurent dans [le guide Analytics](docs/ANALYTICS.md).

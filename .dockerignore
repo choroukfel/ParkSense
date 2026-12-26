@@ -1,4 +1,5 @@
 .git
 .env
+data/tmp/
 docs
 **/__pycache__
