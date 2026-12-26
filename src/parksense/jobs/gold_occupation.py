@@ -1,25 +1,25 @@
-﻿"""Cube horaire d'occupation pour les tableaux de bord."""
+"""Cube d'occupation pour les tableaux de bord."""
 from pyspark.sql import DataFrame
 
 
 def occupation_cube(sensors: DataFrame) -> DataFrame:
-    """Une ligne par source et heure locale, par rue et pour la zone entière."""
+    """Par source et zone, détail par rue et totaux horaires, journaliers et mensuels."""
     return sensors.sparkSession.sql("""
-        WITH active AS (
-            SELECT source, zone_id, street, observed_local, hour, is_occupied
+        WITH readings AS (
+            SELECT source, zone_id, street, CAST(observed_local AS DATE) AS local_date,
+                   trunc(CAST(observed_local AS DATE), 'MM') AS month_start,
+                   hour, CAST(is_occupied AS INT) AS occupied
             FROM {sensors}
             WHERE is_active_sensor
-        ), readings AS (
-            SELECT source, zone_id, street, CAST(observed_local AS DATE) AS local_date,
-                   hour, CAST(is_occupied AS INT) AS occupied
-            FROM active
         )
         SELECT source, zone_id, street, grouping(street) AS is_zone_total,
-               trunc(local_date, 'MM') AS month_start, local_date, hour,
+               month_start, local_date, hour,
+               CASE WHEN grouping(local_date) = 1 THEN 'month'
+                    WHEN grouping(hour) = 1 THEN 'day' ELSE 'hour' END AS period,
                count(*) AS readings, sum(occupied) AS occupied_readings,
                avg(occupied) AS occupancy_rate
         FROM readings
-        GROUP BY source, zone_id, local_date, hour, ROLLUP(street)
+        GROUP BY source, zone_id, month_start, ROLLUP(local_date, hour), ROLLUP(street)
     """, sensors=sensors)
 
 
