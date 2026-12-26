@@ -1,10 +1,14 @@
 """Validation locale avec un jour simulé et un lake Delta temporaire."""
+import argparse
 import os
 import sys
 from tempfile import TemporaryDirectory
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--profile-week", action="store_true", help="Mesurer les classes sur sept jours")
+    args = parser.parse_args()
     with TemporaryDirectory() as root:
         os.environ["LAKE_ROOT"] = root
         from parksense import quality, silver, spark as sp
@@ -14,7 +18,8 @@ def main():
         from parksense.jobs.gold_occupation import occupation_cube
         from pyspark.sql import functions as F
 
-        sys.argv = ["generate_history", "--days", "1", "--step", "30", "--end", "2026-12-22"]
+        days = "7" if args.profile_week else "1"
+        sys.argv = ["generate_history", "--days", days, "--step", "30", "--end", "2026-12-22"]
         generate_history.main()
         spark = sp.get_spark("check-analytics", shuffle=4)
         raw = spark.read.parquet(table("landing", "sensors_history")).withColumn("_ingested_at", F.current_timestamp())
@@ -24,6 +29,12 @@ def main():
         # Les restrictions ne sont utilisées ni dans le cube ni dans ces variables.
         grid = spark.createDataFrame([], "zone_id int, dow int, hour int, restriction_type string, max_stay_minutes int")
         clean = silver.conform_sensors(tagged.filter("size(reject_reasons) = 0"), grid)
+        if args.profile_week:
+            from parksense.jobs.profile_labels import profile
+
+            profile(clean).show(truncate=False)
+            spark.stop()
+            return
         sp.overwrite(clean, table("silver", "sensors"))
         sensors = sp.read(spark, table("silver", "sensors"))
         active = sensors.filter("is_active_sensor").count()

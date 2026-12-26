@@ -39,6 +39,13 @@ Pour regrouper plusieurs lignes, calculer `sum(occupied_readings) / sum(readings
 
 ## Comprendre la prédiction
 
+Pour mesurer la fréquence de la classe positive sur sept jours simulés du 15 au 21 décembre 2026 UTC,
+lancer `docker compose run --rm --no-deps batch python tests/integration/check_analytics.py --profile-week`.
+Pour utiliser l'historique Silver existant, lancer `docker compose run --rm --no-deps batch python -m parksense.jobs.profile_labels`.
+Chaque exemple représente une zone à un instant où la cible à 30 minutes est disponible.
+Une proportion proche de 1,6 % permettrait de dépasser 98 % d'exactitude en prédisant toujours zéro,
+avec un rappel nul. Il faut donc surveiller le rappel et la précision de la classe saturée.
+
 Le second job compare trois modèles MLlib à la persistance sur les données simulées. Il affiche les métriques
 sans enregistrer de modèle. Les scores ne mesurent pas les performances sur le trafic réel de Melbourne.
 

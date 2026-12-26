@@ -18,7 +18,7 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 
 ## 3. Validation avant déploiement
 
-- [ ] Mesurer la proportion de zones saturées sur plusieurs jours et par période de découpage.
+- [x] Mesurer la fréquence de saturation sur sept jours simulés au pas de 30 minutes. Découpage initial 80/20, 856 sur 53 872 en entraînement (1,589 %) et 219 sur 13 516 en test (1,620 %).
 - [ ] Séparer entraînement, validation et test en protégeant les deux frontières temporelles.
 - [ ] Choisir le seuil sur la validation et comparer avec une pondération des classes.
 - [ ] Évaluer sur le test réservé, comparer à la persistance et documenter les limites des données simulées.
