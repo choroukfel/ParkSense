@@ -1,5 +1,19 @@
 # Membre 2 — Occupation et prévision à 30 minutes
 
+## Historique réel
+
+La [Ville de Melbourne](https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2019/)
+publie un [CSV compressé](https://opendatasoft-s3.s3.amazonaws.com/downloads/archive/7pgd-bdf2.zip)
+de 42,7 millions d'événements sous licence CC BY. Le compteur de l'API indique zéro pour cette fiche.
+Le fichier contient notamment `BayId`, `StreetMarker`, `StreetName`, `ArrivalTime`, `DepartureTime` et `VehiclePresent`.
+
+Contrôle exploratoire sur le premier Mio du ZIP décompressé en flux, dernière ligne incomplète exclue.
+Sur 48 couples distincts place/rue, un seul identifiant figure dans `data/reference/bays.csv`.
+Le numéro 5924 correspond à Pelham Street en 2019 et St Andrews Place dans le référentiel actuel.
+Cet échantillon ne mesure pas la couverture globale. Éviter de joindre directement `BayId` à `kerbside_id`.
+Il reste à vérifier un référentiel historique, reconstruire les états sur une grille de temps à partir des
+intervalles et conserver les lacunes comme inconnues. Séparer les résultats historiques des essais simulés.
+
 ## Vérifier sans démarrer Kafka
 
 Depuis la racine du dépôt, après initialisation du fichier `.env` décrite dans le README, lancer

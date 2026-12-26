@@ -18,6 +18,10 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 
 ## 3. Validation avant déploiement
 
+- [x] Vérifier la disponibilité du CSV historique officiel de 2019 et inspecter les identifiants sur un échantillon.
+- [ ] Établir la correspondance place/rue/zone historique et mesurer sa couverture avant tout entraînement réel.
+- [ ] Reconstruire les relevés depuis les intervalles réels et les évaluer séparément des simulations.
+
 - [x] Mesurer la fréquence de saturation sur sept jours simulés au pas de 30 minutes. Découpage initial 80/20, 856 sur 53 872 en entraînement (1,589 %) et 219 sur 13 516 en test (1,620 %).
 - [ ] Séparer entraînement, validation et test en protégeant les deux frontières temporelles.
 - [ ] Choisir le seuil sur la validation et comparer avec une pondération des classes.

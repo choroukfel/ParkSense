@@ -1,6 +1,6 @@
 """Génère l'historique d'occupation, un fichier Parquet par jour, au format de l'API de Melbourne.
 
-Pourquoi simuler : les archives 2019 et 2020 de la ville sont vides sur le portail (0 ligne en décembre 2026).
+Simulation reproductible pour tester la chaîne. L'archive d'événements 2019 est distincte (voir docs/ANALYTICS.md).
 Ce qui est réel : les 6 324 capteurs, leurs positions, zones et panneaux, la météo, les jours fériés, le niveau
 d'occupation de chaque zone et la liste des capteurs dormants (photo de l'API, data/reference/snapshot.csv).
 Ce qui est une hypothèse : la forme des profils horaires et l'ampleur des effets météo, fériés et aléatoires.

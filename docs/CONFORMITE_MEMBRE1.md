@@ -24,7 +24,7 @@ Chaque ligne est vérifiée par `check_pipeline` (C), les tests unitaires (U) ou
 
 ## Écarts assumés, à mentionner dans le rapport
 
-- **Historique simulé.** Les archives de la ville sont vides. Le cahier prévoyait ce cas (section 3).
+- **Historique simulé.** Le pipeline actuel génère les relevés. [L'archive 2019](ANALYTICS.md#historique-réel) est disponible séparément.
 - **153 millions de relevés**, au pas de 5 minutes sur 84 jours. Une minute de pas en donnerait 5 fois plus, trop pour un portable.
 - **Plaque en clair hors de Bronze.** Elle existe aussi à la source (PostgreSQL) et 7 jours dans le topic Kafka des
   amendes, ce qui est inhérent au CDC. À partir de Silver, elle n'apparaît plus jamais.
