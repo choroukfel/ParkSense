@@ -4,10 +4,13 @@ from parksense.jobs.archive_day import period, snapshots
 
 
 def test_period():
+    # Septembre, octobre, novembre et d?cembre doivent tomber chacun dans une partition diff?rente.
     assert [period(date(2019, m, 1)) for m in range(9, 13)] == ["train", "validation", "test", "replay"]
 
 
 def test_archive_ticks(spark):
+    # Le doublon de 00:05 ne doit compter qu'une fois. ? 00:15 les deux ?tats se contredisent.
+    # ? 00:25 les deux fins diff?rent. ? 00:30 il ne reste qu'un intervalle valable.
     events = spark.createDataFrame([
         ("2019-11-30 23:59", "2019-12-01 00:05", True),
         ("2019-12-01 00:05", "2019-12-01 00:10", False),
@@ -24,5 +27,6 @@ def test_archive_ticks(spark):
     assert [(r.observed_local.minute, r.is_occupied) for r in rows] == [
         (0, True), (5, False), (20, True), (30, True)]
     assert rows[0].zone_id == "archive:3:1:2"
+    # Minuit ? Melbourne en d?cembre correspond ? 13 h UTC la veille.
     assert rows[0].observed_at.isoformat() == "2019-11-30T13:00:00"
     assert rows[0].dow == 7

@@ -2,6 +2,7 @@ from parksense.jobs.gold_occupation import occupation_cube
 
 
 def test_occupation_cube(spark):
+    # Les lignes couvrent deux rues, plusieurs sources et deux mois. Chaque source reste ind?pendante.
     sensors = spark.createDataFrame([
         ("history", "A", True, True, "2026-02-01 00:15"),
         ("history", "A", True, False, "2026-02-01 00:15"),
@@ -29,5 +30,6 @@ def test_occupation_cube(spark):
     months = {str(r.month_start): r.occupancy_rate for r in totals if r.period == "month"}
     assert months == {"2026-02-01": 0.6, "2026-03-01": 0}
     assert len([r for r in rows if r.month_start.month == 3]) == 6
+    # ? chaque niveau, les six observations actives de l'historique doivent ?tre compt?es une seule fois.
     for period in ("hour", "day", "month"):
         assert sum(r.readings for r in totals if r.period == period) == 6
