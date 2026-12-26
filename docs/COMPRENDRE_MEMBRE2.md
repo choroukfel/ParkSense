@@ -68,6 +68,7 @@ Le repère appelé **persistance** prédit que la zone conservera son état. À 
 ## 6. Où vont les autres données ?
 
 - [archive_day.py](../src/parksense/jobs/archive_day.py) reconstruit les observations individuelles de décembre pour le rejeu.
+- [archive_stream.py](../src/parksense/jobs/archive_stream.py) traite les fichiers par micro-lots. [L'exemple de 10 h 20](AUDIT_BATCH_STREAM.md) explique comment le watermark limite la durée de conservation des clés.
 - [archive_drift.py](../scripts/archive_drift.py) compare 2019 à 2020 sur les mêmes places.
 - [compare_models.py](../src/parksense/jobs/compare_models.py) conserve le premier essai à seuil standard. Le protocole avec sélection du seuil et test final est dans `train_archive.py`.
 - [test_archive_training.py](../tests/test_archive_training.py) contient de petits exemples pour vérifier les calculs à la main.

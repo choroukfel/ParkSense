@@ -36,9 +36,13 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 
 ## 4. Scoring en continu
 
+- [x] [Auditer les stratégies batch et streaming](docs/AUDIT_BATCH_STREAM.md) et vérifier le calendrier de 2019 à cinq minutes.
+- [x] Tester le watermark, les doublons entre lots et la reprise du rejeu sur fichiers avec Spark et Delta.
+- [x] Comparer les six variables sur les 68 990 couples segment–instant éligibles du 2 décembre.
 - [ ] Lire Kafka par Structured Streaming avec un checkpoint dédié, traiter doublons et relevés incomplets.
 - [ ] Réutiliser les variables et le seuil retenu, écrire les prévisions en Gold.
-- [ ] Vérifier la parité batch/streaming, le rejeu et la reprise après arrêt.
+- [ ] Vérifier les prédictions sur Kafka et la reprise après arrêt brutal du consommateur.
+- [ ] Mesurer le retard sur Kafka, suivre les rejets et ajuster la tolérance.
 - [ ] Documenter les commandes de démonstration et le contrat des prévisions pour le Membre 3.
 
 ## 5. Archives Melbourne et dérive
