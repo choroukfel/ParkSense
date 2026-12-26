@@ -1,0 +1,36 @@
+# Sprint Riyadh
+
+Membre 2 · Analytics et ML · Branche `feature/gold-occupation`
+
+Objectif — prédire à 30 minutes une occupation strictement supérieure à 90 % pour les zones comptant au moins cinq places actives.
+
+## 1. Cube Gold
+
+- [x] Calculer le taux horaire par rue et zone sur les relevés actifs, séparément par source (`0ab133c`).
+- [x] Ajouter les niveaux jour et mois en heure de Melbourne (`0097ce1`).
+
+## 2. Variables et modèles
+
+- [x] Partager le calcul des variables et joindre la cible à exactement +30 minutes (`4ade6ff`).
+- [x] Séparer entraînement et test chronologiquement sans fuite de cible (`abcb66b`).
+- [x] Comparer régression logistique, Random Forest, GBT et persistance en AUC ROC, précision, rappel et F1 (`abcb66b`).
+- [x] Vérifier les six niveaux Gold et les modèles sur une journée simulée en Delta (`2846006`). Les quatre tests unitaires passent sur Spark 3.5.5. Le F1 des trois modèles vaut zéro sur cet essai.
+
+## 3. Validation avant déploiement
+
+- [ ] Mesurer la proportion de zones saturées sur plusieurs jours et par période de découpage.
+- [ ] Séparer entraînement, validation et test en protégeant les deux frontières temporelles.
+- [ ] Choisir le seuil sur la validation et comparer avec une pondération des classes.
+- [ ] Évaluer sur le test réservé, comparer à la persistance et documenter les limites des données simulées.
+- [ ] Enregistrer les expériences et le modèle retenu dans MLflow, vérifier son rechargement.
+
+## 4. Scoring en continu
+
+- [ ] Lire Kafka par Structured Streaming avec un checkpoint dédié, traiter doublons et relevés incomplets.
+- [ ] Réutiliser les variables et le seuil retenu, écrire les prévisions en Gold.
+- [ ] Vérifier la parité batch/streaming, le rejeu et la reprise après arrêt.
+- [ ] Documenter les commandes de démonstration et le contrat des prévisions pour le Membre 3.
+
+## Livraison
+
+Pour chaque étape, vérifier le résultat, cocher la tâche, créer un commit ciblé et pousser uniquement ce commit sur la branche. Vérifier le SHA distant avant la suite. Les commandes de test figurent dans [le guide Analytics](docs/ANALYTICS.md).
