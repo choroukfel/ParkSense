@@ -21,7 +21,9 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 - [x] Vérifier la disponibilité du CSV historique officiel de 2019 et inspecter les identifiants sur un échantillon.
 - [x] Définir des segments historiques indépendants du référentiel actuel. En 2019, 4 973 places sur 5 013 possèdent un segment renseigné et stable.
 - [x] Reconstruire les relevés réels et vérifier le cube et les cibles sur le 2 décembre 2019.
-- [ ] Préparer les partitions historiques par période et entraîner les modèles sur janvier–septembre.
+- [x] Préparer douze fichiers de décomptes à cinq minutes à partir des 42 672 743 événements réels de 2019.
+- [ ] Publier les quatre partitions Silver et le cube Gold des archives sans modifier les tables de Membre 1.
+- [ ] Entraîner les modèles sur janvier–septembre 2019.
 
 - [x] Mesurer la fréquence de saturation sur sept jours simulés au pas de 30 minutes. Découpage initial 80/20, 856 sur 53 872 en entraînement (1,589 %) et 219 sur 13 516 en test (1,620 %).
 - [ ] Séparer entraînement, validation et test en protégeant les deux frontières temporelles.

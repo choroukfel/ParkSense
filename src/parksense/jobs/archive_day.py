@@ -7,6 +7,21 @@ from pyspark.sql import Window, functions as F
 from parksense.config import SENSOR_ACTIVE_DAYS, TZ, table
 
 
+def archive_times(rows):
+    """Heure locale de l'archive, en session UTC. Écarte les heures ambiguës et inexistantes."""
+    local = F.col("observed_local")
+    utc = F.col("observed_at")
+    hour = F.expr("INTERVAL 1 HOUR")
+    return (rows.withColumn("observed_local", local.cast("timestamp"))
+            .withColumn("observed_at", F.to_utc_timestamp(local, TZ))
+            .filter((F.from_utc_timestamp(utc, TZ) == local)
+                    & (F.from_utc_timestamp(utc - hour, TZ) != local)
+                    & (F.from_utc_timestamp(utc + hour, TZ) != local))
+            .withColumn("source", F.lit("melbourne_archive"))
+            .withColumn("hour", F.hour(local))
+            .withColumn("dow", ((F.dayofweek(local) + 5) % 7 + 1)))
+
+
 def snapshots(events, day):
     """Intervalles semi-ouverts, sans imputation. Session Spark en UTC."""
     start = F.lit(day.isoformat()).cast("timestamp")
@@ -30,23 +45,16 @@ def snapshots(events, day):
                           F.least("cross_a", "cross_b"), F.greatest("cross_a", "cross_b"))
     observations = (valid.filter(F.ceil(first.cast("long") / 300) * 300 < last.cast("long"))
                     .select("bay_id", "street", "occupied", segment.alias("zone_id"),
-                            "start_local", F.explode(ticks).alias("tick")).distinct()
+                            "start_local", F.ceil(F.col("end_local").cast("long") / 300).alias("stop_tick"),
+                            F.explode(ticks).alias("tick")).distinct()
                     .withColumn("n", F.count("*").over(Window.partitionBy("bay_id", "tick")))
                     .filter("n = 1")
-                    .withColumn("observed_local", F.col("tick").cast("timestamp"))
-                    .withColumn("observed_at", F.to_utc_timestamp("observed_local", TZ)))
-    # Sans décalage UTC dans le CSV, l'heure répétée est indécidable.
-    local = F.col("observed_local")
-    utc = F.col("observed_at")
-    hour = F.expr("INTERVAL 1 HOUR")
-    return (observations.filter((F.from_utc_timestamp(utc, TZ) == local)
-                                & (F.from_utc_timestamp(utc - hour, TZ) != local)
-                                & (F.from_utc_timestamp(utc + hour, TZ) != local))
-            .select(F.lit("melbourne_archive").alias("source"), "bay_id", "zone_id", "street",
-                    "observed_at", "observed_local", F.hour(local).alias("hour"),
-                    ((F.dayofweek(local) + 5) % 7 + 1).alias("dow"),
+                    .withColumn("observed_local", F.col("tick").cast("timestamp")))
+    return (archive_times(observations)
+            .select("source", "bay_id", "zone_id", "street",
+                    "observed_at", "observed_local", "hour", "dow",
                     F.col("occupied").alias("is_occupied"),
-                    (F.col("start_local") >= local - F.expr(f"INTERVAL {SENSOR_ACTIVE_DAYS} DAYS"))
+                    (F.col("start_local") >= F.col("observed_local") - F.expr(f"INTERVAL {SENSOR_ACTIVE_DAYS} DAYS"))
                     .alias("is_active_sensor")))
 
 
