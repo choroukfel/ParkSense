@@ -19,21 +19,37 @@ def prepare_counts(raw):
                         .when(month == 10, "validation").when(month == 11, "test").otherwise("replay")))
 
 
+def validate_calendar(counts):
+    """Vérifier que chaque créneau attendu en 2019 existe pour au moins une zone."""
+    # Une journée contenant une seule ligne passait l'ancien contrôle des 365 dates.
+    # Générer la grille locale puis appliquer exactement les exclusions de changement d'heure.
+    grid = counts.sparkSession.sql("""
+        SELECT explode(sequence(timestamp '2019-01-01 00:00:00',
+                                timestamp '2019-12-31 23:55:00',
+                                interval 5 minutes)) AS observed_local
+    """)
+    expected = archive_times(grid).select("observed_at")
+    actual = counts.select("observed_at").distinct()
+    missing = expected.join(actual, "observed_at", "left_anti").take(1)
+    if missing:
+        raise ValueError(f"Archive 2019 incomplète, créneau UTC absent : {missing[0].observed_at}")
+
+
 def validate_counts(counts):
     # Contrôler avant d'écraser Silver. Par exemple, 12 places occupées sur 10 indiquent une erreur.
     invalid = counts.filter("""
         zone_id IS NULL OR zone_id NOT LIKE 'archive:%' OR street IS NULL OR
         active_bays IS NULL OR active_bays <= 0 OR occupied_bays IS NULL OR
         occupied_bays NOT BETWEEN 0 AND active_bays OR minute(observed_local) % 5 <> 0
-        OR second(observed_local) <> 0
+        OR observed_at IS NULL OR observed_local IS NULL OR year(observed_local) <> 2019
+        OR unix_micros(observed_at) % 300000000 <> 0
     """)
     if not invalid.isEmpty():
         raise ValueError("Décompte historique invalide")
     # Un doublon doublerait le poids de cette zone dans le cube et dans l'entraînement.
     if not counts.groupBy("zone_id", "observed_at").count().filter("count > 1").isEmpty():
         raise ValueError("Plusieurs lignes pour le même segment au même instant")
-    if counts.select(F.to_date("observed_local")).distinct().count() != 365:
-        raise ValueError("Archive 2019 incomplète")
+    validate_calendar(counts)
 
 
 if __name__ == "__main__":

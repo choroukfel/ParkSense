@@ -1,7 +1,7 @@
 import pytest
 
 from parksense.features import archive_examples, features_from_counts, zone_features
-from parksense.jobs.archive_batch import prepare_counts
+from parksense.jobs.archive_batch import prepare_counts, validate_calendar
 from parksense.jobs.gold_occupation import cube_from_counts
 
 
@@ -34,3 +34,15 @@ def test_compressed_counts_match_replay(spark):
     columns = zone_features(sensors).columns
     assert features_from_counts(counts).select(*columns).collect() == zone_features(sensors).collect()
     assert {r.occupancy_rate for r in cube_from_counts(counts).collect()} == {4 / 6}
+
+
+def test_missing_tick_in_full_year(spark):
+    # Les 365 dates sont présentes. Un seul créneau UTC manque pourtant en milieu de journée.
+    calendar = spark.sql("""
+        SELECT explode(sequence(timestamp '2019-01-01 00:00:00',
+                                timestamp '2019-12-31 23:55:00',
+                                interval 5 minutes)) AS observed_local
+    """)
+    incomplete = prepare_counts(calendar.filter("observed_local <> timestamp '2019-09-02 12:00:00'"))
+    with pytest.raises(ValueError, match="créneau UTC absent"):
+        validate_calendar(incomplete)
