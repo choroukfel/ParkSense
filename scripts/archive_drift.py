@@ -1,4 +1,7 @@
 """Comparer les durées d'occupation observées aux mêmes emplacements en 2019 et 2020."""
+import csv
+from pathlib import Path
+
 import duckdb
 
 from prepare_archives import ROOT
@@ -84,3 +87,8 @@ if __name__ == "__main__":
         print("mois, places communes, % 2019, % 2020, écart en points")
         for row in results:
             print(*row)
+        # Seuls les agrégats mensuels sont nécessaires au tableau de bord hors ligne.
+        with Path("docs/occupation_mensuelle.csv").open("w", encoding="utf-8", newline="") as output:
+            writer = csv.writer(output, lineterminator="\n")
+            writer.writerow(["month", "matched", "y2019", "y2020", "delta"])
+            writer.writerows(results)

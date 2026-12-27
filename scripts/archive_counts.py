@@ -1,4 +1,5 @@
 """Prépare les décomptes par segment à cinq minutes sans stocker les relevés individuels."""
+import argparse
 import calendar
 from datetime import date, timedelta
 
@@ -7,10 +8,11 @@ import duckdb
 from prepare_archives import ROOT
 
 
-def month_counts(db, month):
+def month_counts(db, month, year=2019):
     # On traite un seul mois à la fois pour limiter l'espace temporaire.
-    day = date(2019, month, 1)
-    days = calendar.monthrange(day.year, month)[1]
+    day = date(year, month, 1)
+    # Mai 2020 s'arrête le 26. Garder les jours 1 à 25 pour les cinq mois comparés.
+    days = 25 if year == 2020 else calendar.monthrange(day.year, month)[1]
     stop = day + timedelta(days=days)
     # Une place se trouve entre deux rues. Trier leurs identifiants donne le même segment dans les deux sens.
     # Le mois retient aussi un stationnement commencé en fin de mois précédent.
@@ -52,15 +54,18 @@ def month_counts(db, month):
 
 
 if __name__ == "__main__":
-    folder = ROOT / "counts_2019"
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--year", type=int, choices=(2019, 2020), default=2019)
+    year = parser.parse_args().year
+    folder = ROOT / f"counts_{year}"
     folder.mkdir(exist_ok=True)
     with duckdb.connect(config={"threads": 4, "memory_limit": "3GB",
                                 "temp_directory": str(ROOT / "counts_work")}) as db:
-        db.execute(f"CREATE VIEW events AS FROM '{ROOT.as_posix()}/events_2019.parquet'")
-        for month in range(1, 13):
+        db.execute(f"CREATE VIEW events AS FROM '{ROOT.as_posix()}/events_{year}.parquet'")
+        for month in range(1, 6 if year == 2020 else 13):
             path = folder / f"{month:02d}.parquet"
             temp = path.with_suffix(".tmp")
-            month_counts(db, month)
+            month_counts(db, month, year)
             db.execute(f"COPY (FROM counts ORDER BY observed_local,zone_id) TO '{temp.as_posix()}' "
                        "(FORMAT PARQUET, COMPRESSION ZSTD)")
             temp.replace(path)
