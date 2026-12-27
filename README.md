@@ -5,6 +5,9 @@ Projet EMSI, module Processus Décisionnel Big Data. Architecture Lambda, lakeho
 
 ![Architecture](docs/img/architecture.png)
 
+Pour la soutenance, ouvrir le [guide de démonstration Streamlit](docs/SOUTENANCE.md)
+ou les [quatre graphiques Matplotlib en PDF](docs/graphiques/ParkSense.pdf).
+
 ## État du projet
 
 | Partie | Responsable | État |

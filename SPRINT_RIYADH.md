@@ -51,7 +51,8 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 - [x] Filtrer les chevauchements et les mois insuffisamment couverts, contrôler la stabilité géographique.
 - [x] Réserver décembre 2019 au rejeu en conservant les dates historiques. Vitesse à décider.
 - [x] Comparer les mêmes mois sur 1 299 emplacements communs. Voir [les résultats](docs/ARCHIVES.md).
-- [ ] Mesurer séparément la dégradation éventuelle du modèle figé sur 2020.
+- [x] Mesurer le GBT figé sur 8 172 576 exemples de 2020 et comparer son F1 à la persistance chaque mois.
+- [x] Préparer une [démonstration Streamlit et des graphiques Matplotlib](docs/SOUTENANCE.md).
 
 ## Livraison
 
