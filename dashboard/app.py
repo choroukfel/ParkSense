@@ -169,7 +169,45 @@ releves.filter("is_active_sensor").groupBy("zone_id", "observed_at").agg(
              "Le même principe peut répartir les tâches sur plusieurs machines.")
     st.write("DuckDB prépare les décomptes à partir des intervalles. Spark contrôle Silver et calcule le cube Gold. "
              "MLlib est la bibliothèque de Spark qui apprend les modèles. Le rejeu sur fichiers a reproduit les six "
-             "variables pour 68 990 couples zone–instant. Le scoring Kafka reste à vérifier.")
+             "variables pour 68 990 couples zone–instant. Le flux Kafka a donné les mêmes scores que le batch.")
+
+
+def live():
+    """La campagne vérifiée reste lisible quand Docker est arrêté."""
+    from urllib.request import urlopen
+
+    st.title("Flux Kafka")
+    st.subheader("Journée vérifiée · 2 décembre 2019 · session demo")
+    st.write("92 016 relevés de segments → 23 026 avec moins de cinq places actives exclus "
+             "→ 68 990 prévisions à 30 minutes → 4 693 alertes.")
+    st.caption("Résultat fixe du contrôle batch après redémarrage. Une alerte indique un risque, "
+               "pas une saturation confirmée.")
+    st.subheader("Dernier micro-lot non vide du service local")
+    st.button("Actualiser")
+    # Seules les jauges du consommateur sont lues. Aucun accès au lac depuis le navigateur.
+    try:
+        with urlopen("http://127.0.0.1:19110/metrics", timeout=2) as response:
+            metrics = {name.removeprefix("parksense_scoring_"): float(value)
+                       for line in response.read().decode().splitlines()
+                       if line.startswith("parksense_scoring_")
+                       for name, value in [line.split()]}
+    except OSError:
+        st.info("Service archive-scoring indisponible. Voir docs/SCORING.md pour le démarrer.")
+        return
+    if "predictions" not in metrics:
+        st.info("En attente du premier lot.")
+        return
+    for labels in [[("messages", "Messages"), ("predictions", "Prévisions"), ("alerts", "Alertes"),
+                    ("lag_messages", "En attente à la mesure")],
+                   [("small", "Petits segments"), ("invalid", "Invalides"), ("late", "Hors délai"),
+                    ("duplicates", "Doublons")]]:
+        for column, (key, label) in zip(st.columns(4), labels):
+            value = metrics.get(key, -1)
+            column.metric(label, f"{value:,.0f}".replace(",", " ") if value >= 0 else "—")
+    st.caption("Le retard mesure les messages restant à lire à la fin du lot. "
+               "Le watermark utilise l’heure du relevé en 2019.")
+    st.markdown("[Suivi Grafana](http://127.0.0.1:13000/d/parksense-scoring) · "
+                "[Expériences MLflow](http://127.0.0.1:15000/)")
 
 
 # Un seul écran est calculé à la fois. La navigation fonctionne sans connexion au cluster.
@@ -177,10 +215,10 @@ with st.sidebar:
     st.title("ParkSense")
     st.caption("MELBOURNE   /   2019–2020")
     pages = {"Vue d’ensemble": overview, "Démo · 10 places": demo, "Modèles et erreurs": models,
-             "Dérive en 2020": shift, "Cours express": lesson}
+             "Dérive en 2020": shift, "Flux Kafka": live, "Cours express": lesson}
     page = st.radio("Explorer", list(pages), label_visibility="collapsed")
     st.divider()
-    st.caption("Campagne riyadh-01  ·  Archives réelles\n\nRésultats calculés hors ligne")
+    st.caption("Campagne riyadh-01  ·  Archives réelles")
     pdf = DOCS / "graphiques" / "ParkSense.pdf"
     if pdf.exists():
         st.download_button("Graphiques en PDF", pdf.read_bytes(), pdf.name, "application/pdf")
