@@ -46,6 +46,14 @@ def prepare_files(spark, day, path):
         ready.rename(path)
 
 
+def valid_message(day):
+    """Partager le filtre entre le flux de fichiers et le suivi des rejets Kafka."""
+    local = F.from_utc_timestamp("observed_at", TZ)
+    return F.coalesce((F.to_date(local) == F.lit(day)) & F.expr(
+        "zone_id LIKE 'archive:%' AND active_bays > 0 AND occupied_bays BETWEEN 0 AND active_bays "
+        "AND unix_micros(observed_at) % 300000000 = 0"), F.lit(False))
+
+
 def checked_stream(events, day, lateness=10):
     """Appliquer les règles temporelles à des messages immuables du jour demandé."""
     if period(day) != "replay" or not 0 < lateness < 30:
@@ -54,10 +62,7 @@ def checked_stream(events, day, lateness=10):
     # Refuser une date étrangère AVANT le watermark : un message daté de 2026
     # pourrait sinon faire passer toutes les mesures de 2019 pour des retardataires.
     local = F.from_utc_timestamp("observed_at", TZ)
-    valid = (events.filter(F.to_date(local) == F.lit(day))
-             .filter("zone_id LIKE 'archive:%' AND active_bays > 0 "
-                     "AND occupied_bays BETWEEN 0 AND active_bays "
-                     "AND unix_micros(observed_at) % 300000000 = 0"))
+    valid = events.filter(valid_message(day))
 
     # À 10 h 20 observées, le seuil de retard vise 10 h 10 pour une tolérance de 10 min.
     # Toute la journée est datée de 2019 : l'horloge du PC et la vitesse de rejeu n'interviennent pas.

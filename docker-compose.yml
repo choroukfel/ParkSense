@@ -20,6 +20,7 @@ x-platform: &platform
     - ./data:/app/data:ro
     - ./infra:/app/infra:ro
     - ./tests:/app/tests:ro
+    - ./docs:/app/docs:ro
   environment: &platform-env
     KAFKA_BOOTSTRAP: kafka:9092
     MLFLOW_TRACKING_URI: http://mlflow:5000
@@ -190,9 +191,21 @@ services:
       - python -m parksense.jobs.prepare_reference /app/data/reference && python -m parksense.jobs.deploy_connectors --reload
 
   # ------------------------------------------------------------------ Machine learning (Membre 2)
+  archive-scoring:
+    <<: *platform
+    profiles: [scoring]
+    environment:
+      <<: *platform-env
+      SPARK_CORES: "3"
+      MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+    depends_on: {kafka: {condition: service_healthy}, mlflow: {condition: service_healthy}}
+    command: [python, -m, parksense.jobs.score_stream, "${REPLAY_DAY:-2019-12-02}", --session, "${REPLAY_SESSION:-demo}", --lateness, "${REPLAY_LATENESS:-10}"]
+    ports: ["127.0.0.1:19110:9110"]
+    restart: on-failure:3
+
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.17.2
-    profiles: [ml, orchestration]
+    profiles: [ml, orchestration, scoring]
     restart: unless-stopped
     command: >
       mlflow server --host 0.0.0.0 --port 5000 --workers 1
