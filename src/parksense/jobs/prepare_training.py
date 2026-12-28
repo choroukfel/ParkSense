@@ -1,6 +1,9 @@
 """Préparer les exemples réels à +30 minutes pour une campagne d'entraînement."""
 import argparse
+import json
+from pathlib import Path
 
+from delta.tables import DeltaTable
 from pyspark.sql import functions as F
 
 from parksense.config import table
@@ -25,6 +28,17 @@ def training_path(run, split):
     return table("silver", f"ml_2019/{run}/{split}")
 
 
+def snapshot(spark, run):
+    """Figer Silver avant la première lecture, même si un autre job publie entre deux périodes."""
+    source = table("silver", SILVER)
+    version = DeltaTable.forPath(spark, source).history(1).select("version").first().version
+    manifest = Path(training_path(run, "source.json"))
+    # Une ancienne campagne sans manifeste ne doit jamais recevoir la version du jour.
+    manifest.parent.mkdir(parents=True, exist_ok=False)
+    manifest.write_text(json.dumps(dict(source=source, version=version)), encoding="utf-8")
+    return spark.read.format("delta").option("versionAsOf", version).load(source)
+
+
 if __name__ == "__main__":
     from parksense import spark as sp
 
@@ -32,7 +46,7 @@ if __name__ == "__main__":
     parser.add_argument("run")
     run = parser.parse_args().run
     spark = sp.get_spark("prepare-training", shuffle=96)
-    counts = sp.read(spark, table("silver", SILVER))
+    counts = snapshot(spark, run)
     # Chaque jointure temporelle est limitée à une seule période. Décembre reste au rejeu.
     for split in ("train", "validation", "test"):
         print("Préparation", split, flush=True)

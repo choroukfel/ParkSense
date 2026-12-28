@@ -38,6 +38,10 @@ def log_campaign(spark, folder, report):
         mlflow.log_params({"train": "2019-01/09", "validation": "2019-10", "test": "2019-11",
                            "selected": report["selected"], "threshold": report["threshold"],
                            "features": FEATURE_COLUMNS, "horizon_minutes": HORIZON_MINUTES})
+        source = Path(training_path(report["run"], "source.json"))
+        if source.exists():
+            mlflow.log_artifact(str(source))
+            mlflow.log_param("silver_version", json.loads(source.read_text())["version"])
         for name, values in report["validation"].items():
             # Un enfant par variante et un pour la persistance, comparables dans l'interface.
             with mlflow.start_run(run_name=name, nested=True):
