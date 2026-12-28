@@ -9,8 +9,12 @@ Pour une nouvelle installation, utiliser un environnement Python dédié (testé
 
 ```bash
 python -m pip install -r dashboard/requirements.txt
-python -m streamlit run dashboard/app.py --server.address=127.0.0.1 --theme.base=light
+python -m streamlit run dashboard/app.py --server.fileWatcherType=none --server.address=127.0.0.1 --theme.base=light
 ```
+
+Le lancement désactive le rechargement automatique des fichiers pour éviter un chargement
+partiel de Matplotlib. Après modification du code, arrêter Streamlit avec Ctrl+C puis le relancer.
+Les boutons et les filtres restent interactifs.
 
 ## 0 à 1 minute · Le problème
 
