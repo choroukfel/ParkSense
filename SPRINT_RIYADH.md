@@ -32,24 +32,25 @@ Objectif — prédire à 30 minutes une occupation strictement supérieure à 90
 - [x] Séparer entraînement, validation et test en protégeant les frontières temporelles et réserver décembre au rejeu.
 - [x] Choisir le seuil sur octobre et comparer six variantes avec ou sans rééquilibrage.
 - [x] Recharger le GBT équilibré et le comparer à la persistance sur novembre. [Résultats](docs/ARCHIVES.md#entraînement-et-test-final).
-- [ ] Enregistrer les expériences et le modèle retenu dans MLflow, vérifier son rechargement.
+- [x] Importer les expériences dans MLflow et vérifier les 1 848 scores du modèle rechargé (`711a3a0`).
 
 ## 4. Scoring en continu
 
 - [x] [Auditer les stratégies batch et streaming](docs/AUDIT_BATCH_STREAM.md) et vérifier le calendrier de 2019 à cinq minutes.
 - [x] Tester le watermark, les doublons entre lots et la reprise du rejeu sur fichiers avec Spark et Delta.
 - [x] Comparer les six variables sur les 68 990 couples segment–instant éligibles du 2 décembre.
-- [ ] Lire Kafka par Structured Streaming avec un checkpoint dédié, traiter doublons et relevés incomplets.
-- [ ] Réutiliser les variables et le seuil retenu, écrire les prévisions en Gold.
-- [ ] Vérifier les prédictions sur Kafka et la reprise après arrêt brutal du consommateur.
-- [ ] Mesurer le retard sur Kafka, suivre les rejets et ajuster la tolérance.
-- [ ] Documenter les commandes de démonstration et le contrat des prévisions pour le Membre 3.
+- [x] Rejouer 92 016 messages réels dans Kafka à vitesse réglable (`84b0a1e`).
+- [x] Lire Kafka avec un checkpoint dédié, filtrer les relevés incomplets et dédupliquer (`6ba87c7`).
+- [x] Réutiliser les variables et le seuil validé pour publier les prévisions Gold.
+- [x] Vérifier après arrêt brutal les 68 990 prédictions uniques dont 4 693 alertes.
+- [x] Suivre le retard et les rejets dans Grafana et Streamlit. Conserver dix minutes pour le rejeu ordonné (`dbd317e`, `3850c20`).
+- [x] Documenter [la démo et le contrat Gold pour le Membre 3](docs/SCORING.md).
 
 ## 5. Archives Melbourne et dérive
 
 - [x] Vérifier les archives 2019 et janvier–mai 2020 et normaliser les événements en Parquet (42 672 743 et 14 165 825 lignes).
 - [x] Filtrer les chevauchements et les mois insuffisamment couverts, contrôler la stabilité géographique.
-- [x] Réserver décembre 2019 au rejeu en conservant les dates historiques. Vitesse à décider.
+- [x] Réserver décembre 2019 au rejeu en conservant les dates historiques. Vitesse configurable avec `--speed`.
 - [x] Comparer les mêmes mois sur 1 299 emplacements communs. Voir [les résultats](docs/ARCHIVES.md).
 - [x] Mesurer le GBT figé sur 8 172 576 exemples de 2020 et comparer son F1 à la persistance chaque mois.
 - [x] Préparer une [démonstration Streamlit et des graphiques Matplotlib](docs/SOUTENANCE.md).

@@ -51,15 +51,15 @@ Le 2 décembre, les 92 016 couples segment–instant passent à 68 990 après ap
 de cinq places actives. Sur ces 68 990 clés, les six variables du batch et du flux concordent.
 Les rejets pour retard ont été provoqués séparément dans un test contrôlé.
 
-## Points encore ouverts
+## Contrôles et limites
 
-- Le flux Kafka des archives, le scoring et l'arrêt brutal du futur consommateur restent à tester.
-- Les compteurs de déduplication, d'état et de retard apparaissent dans les journaux Spark.
-  Il reste à les exporter vers Prometheus et à tracer les messages invalides par motif.
+- [Rejeu Kafka et reprise vérifiés](SCORING.md). Prometheus expose les doublons, les retards,
+  les petits segments et les invalides. Les causes détaillées des invalides restent regroupées.
 - La validation du calendrier garantit au moins un relevé par instant attendu pour la ville.
   Elle ne garantit pas la couverture de chaque segment. Un intervalle manquant reste inconnu.
 - Chaque table Delta est validée séparément. Les jobs successifs ne constituent pas une transaction
-  unique. La campagne ML ne fige pas encore la version Delta source commune à ses trois lectures.
+  unique. Les nouvelles campagnes figent la version Silver dans source.json avant les trois lectures.
+  La campagne historique riyadh-01 est antérieure à ce suivi.
 - Un checkpoint reste lié à une requête et à son état. Ne pas le supprimer pour résoudre un retard.
   Les fichiers de rejeu doivent rester disponibles pour une reconstruction contrôlée.
 

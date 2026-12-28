@@ -77,9 +77,10 @@ Les deux instants d'un exemple restent dans le même mois. Le seuil et le GBT so
 mieux. Un changement des habitudes de stationnement ne signifie donc pas automatiquement une baisse
 de performance. Nos observations seules ne permettent pas d'en attribuer la cause à la pandémie. »
 
-**À terminer.** L'enregistrement dans MLflow, le scoring du rejeu historique via Kafka, la publication
-des prévisions Gold et le contrôle après panne du consommateur restent ouverts. Le flux sur fichiers
-a déjà reproduit les variables du batch sur 68 990 couples segment–instant.
+**Démonstration Kafka.** Ouvrir « Flux Kafka » pour expliquer le [rejeu historique](SCORING.md).
+Après interruption et reprise, les 68 990 scores Gold correspondent au batch.
+Les 4 693 alertes sont des décisions du modèle. Pour évaluer leur justesse, il faut observer
+le segment 30 minutes plus tard. Les dernières prévisions dépassent la fin de la journée.
 
 ## Recalculer les graphiques
 

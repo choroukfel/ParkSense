@@ -98,8 +98,8 @@ if __name__ == "__main__":
     parser.add_argument("--lateness", type=int, default=10)
     args = parser.parse_args()
     spark = sp.get_spark("archive-stream", shuffle=8)
-    # Source de vérification locale. Un futur consommateur Kafka pourra appeler checked_stream
-    # après décodage du même schéma. Les messages bruts restent disponibles pour l'audit.
+    # Le consommateur Kafka appelle aussi checked_stream après décodage du même schéma.
+    # Les fichiers restent disponibles pour l'audit et pour les nouvelles sessions Kafka.
     path = Path(table("landing", f"archive_messages/{args.day}"))
     if not path.exists():
         prepare_files(spark, args.day, path)
