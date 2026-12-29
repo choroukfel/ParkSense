@@ -105,7 +105,9 @@ def drain(spark, source: str, checkpoint: str, handler, **options) -> None:
     if not sp.exists(spark, path):
         print(f"  {source} : absent de Bronze, ignoré")
         return
-    reader = spark.readStream.format("delta")
+    # La purge et le droit à l'effacement réécrivent des fichiers Bronze déjà traités. Sans cette option, le flux
+    # s'arrêterait sur ces commits. Ils ne contiennent jamais de donnée nouvelle : les ignorer ne perd rien.
+    reader = spark.readStream.format("delta").option("skipChangeCommits", "true")
     for k, v in options.items():
         reader = reader.option(k, v)
     query = (reader.load(path).writeStream.foreachBatch(handler).trigger(availableNow=True)

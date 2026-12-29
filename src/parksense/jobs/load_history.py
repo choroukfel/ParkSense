@@ -5,6 +5,7 @@ from pyspark.sql import functions as F
 
 from parksense import spark as sp
 from parksense.config import LAKE, table
+from parksense.retention import purged_history_days
 
 DAYS_PER_COMMIT = 7
 
@@ -15,6 +16,7 @@ def main() -> None:
     days = sorted(p.name.split("=")[1] for p in landing.glob("landing_date=*"))
     done = ({str(r[0]) for r in sp.read(spark, target).select("landing_date").distinct().collect()}
             if sp.exists(spark, target) else set())
+    done |= purged_history_days()                # purgé après 30 jours : le recharger créerait des doublons en Silver
     todo = [d for d in days if d not in done]
     print(f"{len(days)} jours disponibles, {len(todo)} à charger")
     for i in range(0, len(todo), DAYS_PER_COMMIT):

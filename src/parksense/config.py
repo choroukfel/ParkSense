@@ -35,6 +35,10 @@ SERVING_DSN = dict(host=PG_HOST, dbname="serving", user=os.getenv("SERVING_USER"
 MODEL_NAME = "parksense-saturation"
 MODEL_ALIAS = "production"
 EXPERIMENT = "parksense-saturation-30min"
+# Modèle réentraîné chaque nuit par Airflow sur Silver. Nom distinct de celui des archives réelles de 2019 : les deux
+# n'apprennent pas sur les mêmes données, et promouvoir l'un ne doit pas changer le scoring de l'autre.
+DAILY_MODEL_NAME = "parksense-saturation-quotidien"
+DAILY_EXPERIMENT = "parksense-saturation-quotidien"
 
 
 def pii_salt() -> str:

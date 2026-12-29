@@ -79,6 +79,12 @@ Ces tables portent aussi `_source` et `_ingested_at`. La météo n'est connue qu
   Le motif `deja_en_silver` désigne un relevé reçu une seconde fois dans un lot ultérieur : la première version fait foi.
 - `quality_runs` : une ligne par lot contrôlé (`total`, `valid`, `rejected`, `reasons`, `gate_passed`).
 
+## Gold (`/lake/gold/<table>`) et base de service
+
+Contenu de chaque table : [catalogue](../governance/catalogue.yml). Colonnes publiées dans PostgreSQL :
+[gold.sql](../infra/postgres/serving/gold.sql). Les tableaux de bord lisent PostgreSQL, jamais Delta directement.
+Une nouvelle table Gold doit être ajoutée au catalogue, sinon `catalogue --check` échoue.
+
 ## Lire une table
 
 ```python

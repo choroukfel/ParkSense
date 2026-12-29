@@ -17,7 +17,7 @@ jobs:
         run: |
           python3 scripts/init_env.py
           sed -i 's/^HISTORY_DAYS=.*/HISTORY_DAYS=8/; s/^HISTORY_STEP_MINUTES=.*/HISTORY_STEP_MINUTES=15/; s/^FINES_ROWS=.*/FINES_ROWS=20000/' .env
-          for p in ml orchestration restitution tools "*"; do docker compose --profile "$p" config -q; done
+          for p in ml orchestration restitution catalogue tools "*"; do docker compose --profile "$p" config -q; done
       - name: Construire le socle
         run: docker compose build batch connect nifi
       - name: Tests unitaires
@@ -56,5 +56,10 @@ jobs:
             curl -fsS "http://$url" >/dev/null && echo "OK $url" || { echo "ÉCHEC $url"; exit 1; }
           done
           docker compose --profile restitution exec -T prometheus wget -qO- http://localhost:9090/-/healthy
+      - name: DAG importables, alertes valides, tableaux de bord créés
+        run: |
+          docker compose --profile orchestration exec -T airflow airflow dags list-import-errors | grep "No data found"
+          docker compose --profile restitution exec -T prometheus promtool check config /etc/prometheus/prometheus.yml
+          docker compose --profile restitution logs superset | grep "tableaux de bord, 2 rôles"
       - if: failure()
         run: docker compose --profile "*" ps -a; docker compose --profile "*" logs --tail 60

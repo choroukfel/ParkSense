@@ -1,0 +1,24 @@
+# Alertes visibles dans Grafana, tableau « Exploitation ». Aucune notification n'est envoyée.
+groups:
+  - name: parksense
+    rules:
+      - alert: ServiceInjoignable
+        expr: up{job=~"kafka|bronze-stream"} == 0
+        for: 2m
+        annotations: {summary: "{{ $labels.job }} ne répond plus"}
+      - alert: BronzeEnRetard
+        expr: parksense_bronze_lag_messages > 100000
+        for: 10m
+        annotations: {summary: "Bronze a {{ $value }} messages de retard sur {{ $labels.table }}"}
+      - alert: BronzeArrete
+        expr: time() - parksense_bronze_last_batch_timestamp_seconds{table="sensors_stream"} > 900
+        for: 5m
+        annotations: {summary: "Aucun relevé écrit en Bronze depuis 15 minutes"}
+      - alert: CapteursGeles
+        expr: time() - (parksense_sensor_last_status_change_timestamp_seconds > 0) > 86400
+        for: 10m
+        annotations: {summary: "Aucun changement d'état depuis 24 h : flux de la ville gelé, lancer le rejeu"}
+      - alert: ScoringTropLent
+        expr: parksense_scoring_duration_seconds > 120
+        for: 2m
+        annotations: {summary: "Un micro-lot de scoring dépasse 2 minutes"}

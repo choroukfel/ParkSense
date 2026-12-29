@@ -1,4 +1,5 @@
 global: {scrape_interval: 15s}
+rule_files: [alerts.yml]
 scrape_configs:
   - job_name: kafka
     static_configs: [{targets: ["kafka-exporter:9308"]}]

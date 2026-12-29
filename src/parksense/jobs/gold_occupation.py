@@ -37,6 +37,7 @@ if __name__ == "__main__":
     from parksense import spark as sp
     from parksense.config import table
     from parksense.jobs.archive_batch import GOLD, SILVER
+    from parksense.retention import write_gold
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--team", action="store_true", help="Lire le Silver courant de l'équipe")
@@ -44,7 +45,8 @@ if __name__ == "__main__":
     spark = sp.get_spark("gold-occupation", shuffle=64)
     # Les tables de destination diffèrent pour préserver le cube de l'équipe.
     if args.team:
-        sp.overwrite(occupation_cube(sp.read(spark, table("silver", "sensors"))), table("gold", "occupation"))
+        # Gold est conservé sans limite alors que Silver est purgé à 12 mois : les mois anciens ne sont pas recalculés.
+        write_gold(spark, occupation_cube(sp.read(spark, table("silver", "sensors"))), "occupation", "month_start")
     else:
         counts = sp.read(spark, table("silver", SILVER)).filter("source = 'melbourne_archive'")
         sp.overwrite(cube_from_counts(counts), table("gold", GOLD))

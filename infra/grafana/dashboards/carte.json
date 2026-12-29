@@ -1,0 +1,262 @@
+{
+ "uid": "parksense-carte",
+ "title": "ParkSense · Carte des zones",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "30s",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "timezone": "browser",
+ "tags": [
+  "parksense"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "title": "Occupation moyenne, 7 derniers jours",
+   "type": "geomap",
+   "description": "Couleur : part du temps occupé.",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 16
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "serving"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "serving"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT lat, lon, zone_label AS \"Zone\", area AS \"Quartier\", rate AS \"Occupation\", active_bays AS \"Places actives\" FROM gold.v_zone_week WHERE lat IS NOT NULL"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#a9cbf3",
+        "value": null
+       },
+       {
+        "color": "#257de0",
+        "value": 0.6
+       },
+       {
+        "color": "#0d3a70",
+        "value": 0.8
+       }
+      ]
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "view": {
+     "id": "coords",
+     "lat": -37.8105,
+     "lon": 144.9585,
+     "zoom": 14
+    },
+    "controls": {
+     "showZoom": true,
+     "mouseWheelZoom": true,
+     "showAttribution": true
+    },
+    "basemap": {
+     "type": "osm-standard",
+     "name": "Fond"
+    },
+    "tooltip": {
+     "mode": "details"
+    },
+    "layers": [
+     {
+      "type": "markers",
+      "name": "Zones",
+      "location": {
+       "mode": "coords",
+       "latitude": "lat",
+       "longitude": "lon"
+      },
+      "tooltip": true,
+      "config": {
+       "showLegend": true,
+       "style": {
+        "color": {
+         "field": "Occupation",
+         "fixed": "dark-green"
+        },
+        "opacity": 0.8,
+        "size": {
+         "fixed": 7,
+         "min": 4,
+         "max": 14
+        },
+        "symbol": {
+         "fixed": "img/icons/marker/circle.svg",
+         "mode": "fixed"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": 2,
+   "title": "Prévision de saturation à 30 minutes",
+   "type": "geomap",
+   "description": "Rouge : zone prédite saturée (plus de 90 % des places).",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 16
+   },
+   "datasource": {
+    "type": "postgres",
+    "uid": "serving"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "postgres",
+      "uid": "serving"
+     },
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT lat, lon, street AS \"Rue\", zone_id AS \"Zone\", occupancy_rate AS \"Occupation actuelle\", score AS \"Score\", alert::int AS \"Alerte\", target_at AS \"Pour\" FROM gold.v_forecast_now WHERE lat IS NOT NULL"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short",
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "#a9cbf3",
+        "value": null
+       },
+       {
+        "color": "#ec4647",
+        "value": 1
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Occupation actuelle"
+      },
+      "properties": [
+       {
+        "id": "unit",
+        "value": "percentunit"
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Alerte"
+      },
+      "properties": [
+       {
+        "id": "mappings",
+        "value": [
+         {
+          "type": "value",
+          "options": {
+           "0": {
+            "text": "non"
+           },
+           "1": {
+            "text": "saturée"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "view": {
+     "id": "coords",
+     "lat": -37.8105,
+     "lon": 144.9585,
+     "zoom": 14
+    },
+    "controls": {
+     "showZoom": true,
+     "mouseWheelZoom": true,
+     "showAttribution": true
+    },
+    "basemap": {
+     "type": "osm-standard",
+     "name": "Fond"
+    },
+    "tooltip": {
+     "mode": "details"
+    },
+    "layers": [
+     {
+      "type": "markers",
+      "name": "Zones",
+      "location": {
+       "mode": "coords",
+       "latitude": "lat",
+       "longitude": "lon"
+      },
+      "tooltip": true,
+      "config": {
+       "showLegend": true,
+       "style": {
+        "color": {
+         "field": "Alerte",
+         "fixed": "dark-green"
+        },
+        "opacity": 0.8,
+        "size": {
+         "fixed": 7,
+         "min": 4,
+         "max": 14
+        },
+        "symbol": {
+         "fixed": "img/icons/marker/circle.svg",
+         "mode": "fixed"
+        }
+       }
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

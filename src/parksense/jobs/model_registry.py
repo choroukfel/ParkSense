@@ -18,10 +18,10 @@ from parksense.jobs.measure_drift import demo_scores
 from parksense.jobs.prepare_training import training_path
 
 
-def load_version(client, version):
+def load_version(client, version, name=MODEL_NAME):
     """Le numéro de version fige à la fois les arbres, les variables et le seuil."""
-    entry = client.get_model_version(MODEL_NAME, str(version))
-    uri = client.get_model_version_download_uri(MODEL_NAME, str(version))
+    entry = client.get_model_version(name, str(version))
+    uri = client.get_model_version_download_uri(name, str(version))
     with TemporaryDirectory() as folder:
         path = Path(mlflow.artifacts.download_artifacts(artifact_uri=uri, dst_path=folder))
         contract = json.loads((path / "contract.json").read_text())
@@ -29,6 +29,19 @@ def load_version(client, version):
             raise ValueError("Variables ou horizon incompatibles avec le modèle enregistré")
         pipeline = PipelineModel.load(str(path / "sparkml"))
     return pipeline, contract["threshold"], entry.run_id
+
+
+def log_pipeline(pipeline, threshold, run_id):
+    """Déposer dans le run actif le pipeline Spark et son contrat, au format attendu par load_version."""
+    with TemporaryDirectory() as temp:
+        pipeline.write().save(temp + "/sparkml")
+        spec = Model(run_id=run_id, artifact_path="model")
+        spec.add_flavor("spark", pyspark_version=pyspark.__version__, model_data="sparkml")
+        spec.save(temp + "/MLmodel")
+        contract = dict(features=FEATURE_COLUMNS, horizon=HORIZON_MINUTES, threshold=threshold)
+        Path(temp, "contract.json").write_text(json.dumps(contract))
+        mlflow.log_artifacts(temp, artifact_path="model")
+    return mlflow.get_artifact_uri("model")
 
 
 def log_campaign(spark, folder, report):
@@ -56,15 +69,7 @@ def log_campaign(spark, folder, report):
         # l'assembleur pour empêcher un changement silencieux de l'ordre des variables.
         tree = GBTClassificationModel.load(str(folder / report["selected"]))
         pipeline = PipelineModel([VectorAssembler(inputCols=FEATURE_COLUMNS, outputCol="features"), tree])
-        with TemporaryDirectory() as temp:
-            pipeline.write().save(temp + "/sparkml")
-            spec = Model(run_id=parent.info.run_id, artifact_path="model")
-            spec.add_flavor("spark", pyspark_version=pyspark.__version__, model_data="sparkml")
-            spec.save(temp + "/MLmodel")
-            contract = dict(features=FEATURE_COLUMNS, horizon=HORIZON_MINUTES, threshold=report["threshold"])
-            Path(temp, "contract.json").write_text(json.dumps(contract))
-            mlflow.log_artifacts(temp, artifact_path="model")
-        return parent.info.run_id, mlflow.get_artifact_uri("model")
+        return parent.info.run_id, log_pipeline(pipeline, report["threshold"], parent.info.run_id)
 
 
 def publish(spark, run):
