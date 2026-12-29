@@ -24,6 +24,12 @@ Message de `parking.sensors.raw` :
 
 ## Silver (`/lake/silver/<table>`, format Delta)
 
+### Archives 2019 de Membre 2
+
+Le [contrat historique](ARCHIVES.md#pipeline-de-membre-2) décrit `silver/archive_2019_counts`
+et `gold/archive_2019_occupation`. La clé géographique historique est un segment textuel
+préfixé par `archive:`. Aucune jointure directe avec les identifiants courants de la ville.
+
 ### `sensors` : un état de place par relevé, partitionnée par `event_date`
 
 | Colonne | Type | Sens |
@@ -72,6 +78,12 @@ Ces tables portent aussi `_source` et `_ingested_at`. La météo n'est connue qu
 - `quarantine_sensors`, `quarantine_fines` : lignes rejetées, avec `reject_reasons` (liste) et `batch`.
   Le motif `deja_en_silver` désigne un relevé reçu une seconde fois dans un lot ultérieur : la première version fait foi.
 - `quality_runs` : une ligne par lot contrôlé (`total`, `valid`, `rejected`, `reasons`, `gate_passed`).
+
+## Gold (`/lake/gold/<table>`) et base de service
+
+Contenu de chaque table : [catalogue](../governance/catalogue.yml). Colonnes publiées dans PostgreSQL :
+[gold.sql](../infra/postgres/serving/gold.sql). Les tableaux de bord lisent PostgreSQL, jamais Delta directement.
+Une nouvelle table Gold doit être ajoutée au catalogue, sinon `catalogue --check` échoue.
 
 ## Lire une table
 

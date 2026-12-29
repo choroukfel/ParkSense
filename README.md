@@ -5,18 +5,34 @@ Projet EMSI, module Processus Décisionnel Big Data. Architecture Lambda, lakeho
 
 ![Architecture](docs/img/architecture.png)
 
+Pour la soutenance, ouvrir le [guide de démonstration Streamlit](docs/SOUTENANCE.md)
+ou les [quatre graphiques Matplotlib en PDF](docs/graphiques/ParkSense.pdf).
+
 ## État du projet
 
 | Partie | Responsable | État |
 |---|---|---|
 | Ingestion, Bronze, Silver, qualité, `docker-compose.yml` | Membre 1 | fait |
-| Cube Gold, features, modèles MLlib, scoring en streaming | Membre 2 | à faire |
-| DAG Airflow, dashboards, catalogue, RGPD | Membre 3 | à faire (services prêts dans le compose) |
+| [Cube Gold, variables et comparaison MLlib](docs/ANALYTICS.md) | Membre 2 | fait, y compris [registre MLflow et scoring en streaming](docs/SCORING.md) |
+| [DAG Airflow, réentraînement, dashboards, catalogue, RGPD](docs/ORCHESTRATION_GOUVERNANCE.md) | Membre 3 | livré, [état des vérifications](docs/CONFORMITE_MEMBRE3.md) |
+
+Pour découvrir le code de Membre 2, suivre [une zone de 10 h à 10 h 30](docs/COMPRENDRE_MEMBRE2.md),
+puis consulter [les résultats de novembre 2019](docs/ARCHIVES.md#entraînement-et-test-final).
 
 À lire avant de coder : [guide de l'équipe](docs/GUIDE_EQUIPE.md) et [contrat de données](docs/CONTRAT_DE_DONNEES.md).
-Vérification exigence par exigence : [conformité de la partie Membre 1](docs/CONFORMITE_MEMBRE1.md).
+Vérification exigence par exigence : [Membre 1](docs/CONFORMITE_MEMBRE1.md), [Membre 3](docs/CONFORMITE_MEMBRE3.md).
 
-## Démarrer
+## Lancer en un clic (Windows)
+
+1. Installer et ouvrir [Docker Desktop](https://www.docker.com/products/docker-desktop/). Prévoir 16 Go de RAM et 25 Go de disque libre.
+2. Télécharger le ZIP du dépôt, l'extraire, puis double-cliquer sur `lancer.cmd`.
+3. Attendre la fin du script, puis 15 à 20 minutes que les graphiques se remplissent. Laisser le PC branché.
+
+Le script crée `.env` avec des mots de passe propres au poste, construit les images et démarre tout sauf NiFi et OpenMetadata,
+avec 14 jours de données simulées et le flux rejoué. Autres modes : `.\lancer.cmd -Complet` (84 jours) et
+`.\lancer.cmd -AvecNiFi`. Pour arrêter : Docker Desktop, **Containers**, **Stop** sur `parksense`.
+
+## Démarrer à la main
 
 Prérequis : Docker Desktop, Python 3, 16 Go de RAM, environ 15 Go de disque libre.
 
@@ -48,6 +64,7 @@ Poste modeste ou essai rapide : dans `.env`, mettre `HISTORY_DAYS=14` et `FINES_
 | Airflow (`--profile orchestration`) | http://localhost:18080 | `admin` | `AIRFLOW_ADMIN_PASSWORD` |
 | Superset (`--profile restitution`) | http://localhost:18088 | `admin` | `SUPERSET_ADMIN_PASSWORD` |
 | Grafana (`--profile restitution`) | http://localhost:13000 | `admin` | `GRAFANA_ADMIN_PASSWORD` |
+| OpenMetadata (`--profile catalogue`) | http://localhost:18585 | `admin@open-metadata.org` | `admin`, à changer |
 
 ## Ingestion, Bronze, Silver
 
@@ -77,6 +94,8 @@ docker compose run --rm replay --minutes 120 --speed 10 --no-follow        # 2 h
 docker compose run --rm batch python -m parksense.jobs.generate_fines --live 30   # montre le CDC en direct
 docker compose run --rm batch python -m parksense.jobs.check_pipeline      # contrôle de bout en bout
 docker compose run --rm batch python -m pytest tests -q                    # tests unitaires
+docker compose run --rm effacement                                         # droit à l'effacement : la plaque est demandée au clavier
+docker compose run --rm batch python -m parksense.jobs.purge --dry-run     # ce que la purge RGPD supprimerait
 docker compose run --rm reference                                          # rafraîchit météo et référentiels, puis les renvoie dans Kafka
 bash tests/integration/run.sh                                              # tous les scénarios, panne et refus compris (Git Bash)
 docker compose down                                                        # arrête, garde les données
@@ -99,7 +118,7 @@ Pendant un rejeu, arrêter NiFi (`docker compose stop nifi`) évite de mélanger
 
 | Réel | Simulé ou supposé |
 |---|---|
-| 6 324 capteurs, positions, zones, rues, panneaux (open data de Melbourne) | Historique d'occupation : les archives 2019 et 2020 de la ville sont vides |
+| 6 324 capteurs, positions, zones, rues, panneaux et [archives 2019–2020](docs/ARCHIVES.md) traitées séparément | Historique d'occupation du batch par défaut |
 | Relevés de l'API en direct | Forme des profils horaires, effets de la météo et des jours fériés |
 | Météo (Open-Meteo), jours fériés de l'État de Victoria | Amendes, plaques et agents (Faker) |
 | Niveau d'occupation par zone et capteurs dormants (photo du flux) | Tarifs horaires, absents des données publiées |
@@ -118,6 +137,8 @@ docker/                   images (plateforme Spark, Connect, NiFi, Airflow, Supe
 infra/                    topics Kafka, Debezium, bases et rôles PostgreSQL, Prometheus, Grafana
 data/reference/           référentiels réels, régénérables avec le service `reference`
 src/parksense/            code Python : quality.py (règles), silver.py (transformations), jobs/ (exécutables)
+dags/                     DAG Airflow : chaîne quotidienne et purge
+governance/               catalogue des tables : propriétaires, PII, lignage
 tests/                    tests unitaires
 docs/                     guide de l'équipe et contrat de données
 .github/workflows/        vérification automatique de toute la chaîne à chaque push

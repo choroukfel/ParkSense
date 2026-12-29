@@ -1,6 +1,9 @@
 global: {scrape_interval: 15s}
+rule_files: [alerts.yml]
 scrape_configs:
   - job_name: kafka
     static_configs: [{targets: ["kafka-exporter:9308"]}]
   - job_name: bronze-stream
     static_configs: [{targets: ["bronze-stream:9108"]}]
+  - job_name: archive-scoring
+    static_configs: [{targets: ["archive-scoring:9110"]}]

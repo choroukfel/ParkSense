@@ -5,6 +5,7 @@
 #   docker compose --profile ml up -d           + MLflow (Membre 2)
 #   docker compose --profile orchestration up -d    + Airflow (Membre 3)
 #   docker compose --profile restitution up -d      + Superset, Prometheus, Grafana (Membre 3)
+#   docker compose --profile catalogue up -d        + OpenMetadata (Membre 3), à lancer sans Airflow ni NiFi sur 16 Go
 #   docker compose --profile "*" up -d          toute la plateforme (16 Go de RAM, 10 Go pour Docker)
 #
 # Tous les ports sont liés à 127.0.0.1 : rien n'est exposé sur le réseau.
@@ -20,6 +21,8 @@ x-platform: &platform
     - ./data:/app/data:ro
     - ./infra:/app/infra:ro
     - ./tests:/app/tests:ro
+    - ./docs:/app/docs:ro
+    - ./governance:/app/governance:ro
   environment: &platform-env
     KAFKA_BOOTSTRAP: kafka:9092
     MLFLOW_TRACKING_URI: http://mlflow:5000
@@ -189,10 +192,30 @@ services:
       - -c
       - python -m parksense.jobs.prepare_reference /app/data/reference && python -m parksense.jobs.deploy_connectors --reload
 
+  # Droit à l'effacement (RGPD) : demande la plaque au clavier, l'efface partout et le vérifie
+  effacement:
+    <<: *platform
+    profiles: [tools]
+    depends_on: {postgres: {condition: service_healthy}}
+    entrypoint: [python, -m, parksense.jobs.erase_plate]
+    command: []
+
   # ------------------------------------------------------------------ Machine learning (Membre 2)
+  archive-scoring:
+    <<: *platform
+    profiles: [scoring]
+    environment:
+      <<: *platform-env
+      SPARK_CORES: "3"
+      MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+    depends_on: {kafka: {condition: service_healthy}, mlflow: {condition: service_healthy}}
+    command: [python, -m, parksense.jobs.score_stream, "${REPLAY_DAY:-2019-12-02}", --session, "${REPLAY_SESSION:-demo}", --lateness, "${REPLAY_LATENESS:-10}"]
+    ports: ["127.0.0.1:19110:9110"]
+    restart: on-failure:3
+
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.17.2
-    profiles: [ml, orchestration]
+    profiles: [ml, orchestration, scoring]
     restart: unless-stopped
     command: >
       mlflow server --host 0.0.0.0 --port 5000 --workers 1
@@ -225,6 +248,7 @@ services:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
       AIRFLOW__CORE__PARALLELISM: 2
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
       AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY}
       AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_SECRET_KEY}
       AIRFLOW__WEBSERVER__WORKERS: 1
@@ -232,7 +256,7 @@ services:
     volumes:
       - lake:/lake
       - ./src:/app/src:ro
-      - ./data:/app/data:ro
+      - ./data:/app/data            # écriture : le DAG rafraîchit les référentiels
       - ./infra:/app/infra:ro
       - ./dags:/airflow/dags:ro
     command:
@@ -242,6 +266,7 @@ services:
         airflow db migrate &&
         (airflow users create -u admin -p "$$AIRFLOW_ADMIN_PASSWORD" -r Admin -f ParkSense -l Admin
         -e admin@parksense.local || true) &&
+        airflow pools set lakehouse 1 "Un seul job Spark a la fois" &&
         (airflow scheduler & exec airflow webserver --port 8080)
     ports: ["127.0.0.1:18080:8080"]
     mem_limit: 4g
@@ -257,6 +282,11 @@ services:
       SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY}
       SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD}
       SERVING_PASSWORD: ${SERVING_PASSWORD}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+      ENGINEER_PASSWORD: ${ENGINEER_PASSWORD}
+    volumes:
+      - ./infra/superset:/app/parksense:ro
+      - ./infra/postgres/serving:/app/serving:ro
     ports: ["127.0.0.1:18088:8088"]
     mem_limit: 900m
 
@@ -294,9 +324,86 @@ services:
     ports: ["127.0.0.1:13000:3000"]
     mem_limit: 256m
 
+  # ------------------------------------------------------------------ Catalogue de métadonnées (Membre 3)
+  # Crée la base au besoin : le script d'initialisation de PostgreSQL ne s'exécute que sur un volume neuf
+  openmetadata-db:
+    image: postgres:16.6
+    profiles: [catalogue]
+    restart: "no"
+    depends_on: {postgres: {condition: service_healthy}}
+    environment: {PGPASSWORD: "${POSTGRES_PASSWORD}"}
+    command:
+      - bash
+      - -c
+      - >
+        psql -h postgres -U postgres -Atc "SELECT 1 FROM pg_database WHERE datname='openmetadata'" | grep -q 1 ||
+        psql -h postgres -U postgres -c "CREATE DATABASE openmetadata OWNER ps_serving"
+
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.3.0
+    profiles: [catalogue]
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+      # Sur un disque presque plein, Elasticsearch passe ses index en lecture seule sans que rien ne soit cassé
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    volumes: [elasticsearch:/usr/share/elasticsearch/data]
+    mem_limit: 1100m
+    healthcheck: {test: [CMD-SHELL, "curl -fs http://localhost:9200/_cluster/health"], interval: 10s, retries: 30}
+
+  openmetadata-migrate:
+    <<: &openmetadata
+      image: docker.getcollate.io/openmetadata/server:1.12.15
+      profiles: [catalogue]
+      environment:
+        DB_DRIVER_CLASS: org.postgresql.Driver
+        DB_SCHEME: postgresql
+        DB_PARAMS: sslmode=disable
+        DB_HOST: postgres
+        DB_PORT: 5432
+        DB_USER: ps_serving
+        DB_USER_PASSWORD: ${SERVING_PASSWORD}
+        OM_DATABASE: openmetadata
+        SEARCH_TYPE: elasticsearch
+        ELASTICSEARCH_HOST: elasticsearch
+        ELASTICSEARCH_PORT: 9200
+        ELASTICSEARCH_SCHEME: http
+        PIPELINE_SERVICE_CLIENT_ENABLED: "false"      # le catalogue est poussé par jobs/catalogue.py
+        AUTHENTICATION_ENABLE_SELF_SIGNUP: "false"
+        OPENMETADATA_HEAP_OPTS: -Xms512m -Xmx1g
+      mem_limit: 1800m
+    restart: "no"
+    depends_on:
+      openmetadata-db: {condition: service_completed_successfully}
+      elasticsearch: {condition: service_healthy}
+    command: ./bootstrap/openmetadata-ops.sh migrate
+
+  openmetadata:
+    <<: *openmetadata
+    restart: unless-stopped
+    depends_on: {openmetadata-migrate: {condition: service_completed_successfully}}
+    ports: ["127.0.0.1:18585:8585"]
+    healthcheck: {test: [CMD-SHELL, "wget -q --spider http://localhost:8586/healthcheck"], interval: 15s, retries: 40}
+
+  # Tables, colonnes, propriétaires, étiquettes PII et lignage, lus dans governance/catalogue.yml et le lakehouse
+  openmetadata-init:
+    <<: *platform
+    profiles: [catalogue]
+    restart: "no"
+    depends_on: {openmetadata: {condition: service_healthy}}
+    volumes:
+      - lake:/lake:ro
+      - ./src:/app/src:ro
+      - ./governance:/app/governance:ro
+    environment: {<<: *platform-env, OPENMETADATA_PASSWORD: "${OPENMETADATA_PASSWORD:-admin}"}
+    command: [python, -m, parksense.jobs.catalogue, --push]
+
 volumes:
   lake:
   pg:
   kafka:
   mlflow:
   prometheus:
+  elasticsearch:
