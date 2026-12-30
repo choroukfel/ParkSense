@@ -1,4 +1,6 @@
-"""Règles qualité et conformité des capteurs, sur quelques lignes."""
+"""Règles qualité, conformité des capteurs et application du CDC, sur quelques lignes."""
+import hashlib
+import json
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -7,6 +9,7 @@ from parksense import quality as q
 from parksense import silver as s
 
 NOW = datetime(2026, 12, 21, 3, 0, tzinfo=timezone.utc)      # lundi 14 h à Melbourne
+SALT = "sel-de-test-0123456789"
 SENSOR_DDL = ("kerbside_id INT, status STRING, status_since TIMESTAMP, observed_at TIMESTAMP, lat DOUBLE, lon DOUBLE, "
               "source STRING, _ingested_at TIMESTAMP")
 
@@ -57,7 +60,7 @@ def test_great_expectations_refuse_un_lot_casse(spark, bays, tmp_path, monkeypat
     report = q.validate(tag(broken), q.SENSOR_RULES, "capteurs", "casse")
     assert not report["success"] and any("status" in f for f in report["failed"])
     assert list(tmp_path.rglob("index.html"))
-    assert q.validate(tag(good * 3), q.SENSOR_RULES, "capteurs", "renvoi")["success"]      # même relevé renvoyé : pas de blocage
+    assert q.validate(tag(good * 3), q.SENSOR_RULES, "capteurs", "rejeu")["success"]      # rejeu relancé : pas de blocage
 
 
 def test_conformite_restriction_et_capteur_dormant(spark, bays):
@@ -74,3 +77,28 @@ def test_json_illisible_rejete_et_non_perdu(spark, bays):
     df = spark.createDataFrame([("pas du json", NOW)], "value STRING, _ingested_at TIMESTAMP")
     row = q.tag(s.prepare_sensors(s.from_stream(df), bays), q.SENSOR_RULES, ["kerbside_id", "observed_at"]).first()
     assert "horodatage_absent" in row.reject_reasons and "place_inconnue" in row.reject_reasons
+
+
+CDC_DDL = "value STRING, offset LONG, _ingested_at TIMESTAMP, _source STRING"
+
+
+def event(op, lsn, offset, amount="99.00", plate="1ab-2cd", fine_id=5):
+    row = {"fine_id": fine_id, "license_plate": plate, "kerbside_id": 1, "issued_at": "2026-12-20T02:00:00Z",
+           "offence": "x", "amount_aud": amount, "officer_id": "AGT-0001"}
+    empty = dict.fromkeys(row) | {"fine_id": fine_id}
+    return (json.dumps({"before": empty if op == "d" else None, "after": None if op == "d" else row,
+                        "op": op, "ts_ms": 1, "source": {"lsn": lsn}}), offset, NOW, "kafka:test")
+
+
+def test_cdc_dernier_etat_et_pseudonymisation(spark, bays):
+    rows = [event("c", 10, 1), event("u", 20, 2, "49.50"), (None, 3, NOW, "kafka:test"), event("c", 11, 4, fine_id=6), event("d", 30, 5, fine_id=6)]
+    df = s.latest_changes(spark.createDataFrame(rows, CDC_DDL), SALT)
+    out = {r.fine_id: r for r in df.collect()}
+    assert (out[5].op, float(out[5].amount_aud)) == ("u", 49.5) and out[6].op == "d"
+    assert out[5].plate_hash == hashlib.sha256((SALT + "1AB2CD").encode()).hexdigest()
+    assert "license_plate" not in df.columns and "officer_id" not in df.columns
+
+
+def test_amende_negative_rejetee(spark, bays):
+    df = s.latest_changes(spark.createDataFrame([event("c", 1, 1, "-99.00")], CDC_DDL), SALT)
+    assert q.tag(s.prepare_fines(df, bays), q.FINE_RULES).first().reject_reasons == ["montant_non_positif"]

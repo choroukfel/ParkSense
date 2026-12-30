@@ -1,6 +1,18 @@
+from datetime import datetime, timedelta
+
 import pytest
 
-from parksense.jobs.compare_models import metrics
+from parksense.jobs.compare_models import chronological_split, metrics
+
+
+def test_split_excludes_future_labels(spark):
+    # La coupure est à la minute 80. La cible de la minute 50 tombe pile sur cette limite.
+    start = datetime(2026, 1, 1)
+    examples = spark.createDataFrame([(start + timedelta(minutes=i),) for i in (0, 49, 50, 79, 80, 100)],
+                                     "observed_at timestamp")
+    train, test = chronological_split(examples)
+    assert [r.observed_at.minute for r in train.orderBy("observed_at").collect()] == [0, 49]
+    assert test.count() == 2
 
 
 def test_positive_class_metrics(spark):

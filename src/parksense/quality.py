@@ -4,7 +4,7 @@ Chaque règle est définie UNE fois et sert deux fois :
   - son prédicat SQL trie les lignes : valides -> Silver, rejetées -> quarantaine avec les motifs ;
   - son expectation Great Expectations juge le lot entier et alimente le rapport HTML.
 Un lot dont plus de 5 % des lignes violent une règle est refusé en bloc : la source est cassée, pas la donnée.
-Seule exception, les doublons : un même relevé renvoyé en produit beaucoup sans que rien soit cassé. Ils sont comptés dans
+Seule exception, les doublons : relancer un rejeu en produit beaucoup sans que rien soit cassé. Ils sont comptés dans
 le rapport et mis en quarantaine un par un, mais ne bloquent pas le lot.
 """
 import os
@@ -71,6 +71,12 @@ SENSOR_RULES = [
     between("horodatage_futur", "ingestion_delay_s", -CLOCK_SKEW_S, None),
     in_set("place_inconnue", "is_known_bay", (True,)),
     unique(("kerbside_id", "observed_at")),
+]
+FINE_RULES = [
+    not_null("plaque_absente", "plate_hash"),
+    between("montant_non_positif", "amount_aud", 0.01, None),
+    between("horodatage_futur", "ingestion_delay_s", -CLOCK_SKEW_S, None),
+    in_set("place_inconnue", "is_known_bay", (True,)),
 ]
 
 

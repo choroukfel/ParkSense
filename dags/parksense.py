@@ -28,13 +28,15 @@ with DAG("parksense_quotidien", schedule="0 2 * * *", start_date=pendulum.dateti
         bash_command="python -m parksense.jobs.prepare_reference /app/data/reference && "
                      "python -m parksense.jobs.deploy_connectors --reload && sleep 60",
         doc_md="Météo, jours fériés, places et panneaux, renvoyés dans Kafka. La pause laisse Bronze les recevoir.")
-    silver_ref = job("silver_referentiels", "bronze_to_silver references", "Dimensions et grille des restrictions.",
-                     trigger_rule="all_done")
+    history = job("charger_historique", "load_history", "Fichiers d'historique vers Bronze, jours nouveaux seulement.",
+                  trigger_rule="all_done")
+    silver_ref = job("silver_referentiels", "bronze_to_silver references", "Dimensions et grille des restrictions.")
     # Great Expectations juge chaque lot DANS ces jobs, avant l'écriture : un lot refusé fait échouer la tâche, et rien
     # n'arrive en Silver ni après. Relancer n'y changerait rien, il faut lire le rapport.
     sensors = job("qualite_et_silver_capteurs", "bronze_to_silver sensors", "Contrôles qualité, quarantaine, Silver.", retries=0)
+    fines = job("qualite_et_silver_amendes", "bronze_to_silver fines", "Contrôles qualité, pseudonymisation, Silver.", retries=0)
     cube = job("gold_cube", "gold_occupation --team", "Cube d'occupation du Membre 2.")
-    indicators = job("gold_indicateurs", "gold_indicators", "Durées, dépassements, saturation, restrictions.")
+    indicators = job("gold_indicateurs", "gold_indicators", "Durées, dépassements, saturation, restrictions, amendes agrégées.")
     publish = job("rafraichir_dashboard", "publish_serving indicateurs", "Bascule des indicateurs dans la base de service.")
     train = job("entrainement", f"daily_model train {RUN}", "Six variantes MLlib sur les données réelles de 2019, seuil choisi sur octobre.")
     evaluate = job("evaluation", f"daily_model evaluate {RUN}", "Candidat et production sur novembre 2019, dans MLflow.")
@@ -42,7 +44,7 @@ with DAG("parksense_quotidien", schedule="0 2 * * *", start_date=pendulum.dateti
     forecast = job("previsions", "daily_model forecast", "Prévisions à 30 minutes avec le modèle en production.")
     publish_ml = job("rafraichir_previsions", "publish_serving previsions", "Bascule des prévisions dans la base de service.")
 
-    references >> silver_ref >> sensors >> cube >> indicators
+    references >> history >> silver_ref >> [sensors, fines] >> cube >> indicators
     indicators >> publish                                            # un échec du ML ne fige pas les indicateurs
     indicators >> train >> evaluate >> promote >> forecast >> publish_ml
 
@@ -50,5 +52,5 @@ with DAG("parksense_purge_rgpd", schedule="0 6 * * *", start_date=pendulum.datet
          max_active_runs=1, default_args=DEFAULTS, tags=["parksense", "rgpd"],
          description="Bronze 30 jours, Silver 12 mois, Gold sans limite") as retention:
     # Bronze est vidé vers Silver avant d'être purgé : une ligne jamais traitée ne doit pas disparaître
-    drain = job("vider_bronze", "bronze_to_silver sensors", "Traite ce qui attend encore en Bronze.", retries=0)
+    drain = job("vider_bronze", "bronze_to_silver sensors fines", "Traite ce qui attend encore en Bronze.", retries=0)
     drain >> job("purger", "purge", "Supprime les lignes expirées, puis VACUUM.")

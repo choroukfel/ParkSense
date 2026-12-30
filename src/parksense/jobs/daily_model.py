@@ -32,7 +32,7 @@ from parksense.config import (DAILY_EXPERIMENT, DAILY_MODEL_NAME, HORIZON_MINUTE
                               TRAINING_EXAMPLES, table)
 from parksense.evaluation import evaluate
 from parksense.features import FEATURE_COLUMNS, features_from_counts, zone_features
-from parksense.indicators import published
+from parksense.indicators import reconcile
 from parksense.jobs.model_registry import load_version, log_pipeline
 from parksense.jobs.train_archive import add_weights, candidates, model_scores, persistence
 
@@ -62,7 +62,7 @@ def assembler() -> VectorAssembler:
 
 
 def examples(spark, split: str) -> DataFrame:
-    """Exemples réels regroupés par jobs/export_examples.py. Un fichier absent est une erreur."""
+    """Exemples réels regroupés par jobs/export_examples.py. Un fichier absent est une erreur, jamais un repli sur le simulé."""
     rows = features_from_counts(spark.read.parquet(TRAINING_EXAMPLES).filter(F.col("split") == split))
     return assembler().transform(rows).select("features", "label", "frequency", "occupancy_rate").cache()
 
@@ -165,10 +165,11 @@ def forecast(spark) -> None:
     if not current:
         raise SystemExit("Aucun modèle en production : lancer train, evaluate puis promote.")
     model, threshold, _ = load_version(client, current.version, DAILY_MODEL_NAME)
-    sensors = published(sp.read(spark, table("silver", "sensors")))
+    sensors = reconcile(sp.read(spark, table("silver", "sensors")))
     end = sensors.agg(F.unix_timestamp(F.max("observed_at"))).first()[0]
     recent = sensors.filter(F.unix_timestamp("observed_at") > end - FORECAST_HOURS * 3600)
     zones = zone_features(recent).cache()
+    # Batch et flux peuvent se suivre dans la fenêtre : la cible se cherche sans tenir compte de la source
     actual = zones.select("zone_id", (F.col("observed_at") - F.expr(f"INTERVAL {HORIZON_MINUTES} MINUTES")).alias("observed_at"),
                           (F.col("occupancy_rate") > SATURATION_THRESHOLD).alias("actual"))
     out = (model.transform(zones).withColumn("score", vector_to_array("probability")[1])

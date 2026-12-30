@@ -75,18 +75,19 @@ CHARTS = {
     "Occupation par type de restriction": ("gold.v_restriction", *bars("restriction_type", RATE, ".0%", True)),
     "Durée moyenne de stationnement par quartier (min)": ("gold.v_street", *bars(
         "area", sql("Durée moyenne", "SUM(stay_minutes) / NULLIF(SUM(stays), 0)"), ",.0f", True)),
-    "Relevés rejetés par lot, avec leurs motifs": ("silver.quality_detail", "table", {
-        "query_mode": "raw", "all_columns": ["run_at", "batch", "total", "rejected", "reasons"],
-        "order_by_cols": ['["run_at", false]'], "row_limit": 500, "page_length": 20, "show_cell_bars": False}),
+    "Amendes par quartier (agrégées)": ("gold.v_fines", *bars("area", sql("Amendes", "SUM(fines)"), ",d", True)),
+    "Contrôles pseudonymisés, 30 derniers jours": ("silver.fines_masked", "table", {
+        "query_mode": "raw", "all_columns": ["issued_at", "street", "offence", "amount_aud", "plate_masked"],
+        "order_by_cols": ['["issued_at", false]'], "row_limit": 500, "page_length": 20, "show_cell_bars": False}),
 }
 CITY = [["Taux d'occupation, 7 derniers jours", "Zones prédites saturées dans 30 min", "Dépassements de durée", "F1 du modèle en production"],
         ["Carte des zones : occupation des 7 derniers jours", "Prévisions à 30 minutes, zones les plus exposées"],
         ["Profil horaire par type de jour", "Occupation par heure et jour de semaine"],
         ["Top 10 des zones saturées (minutes par jour)", "Dépassements par rue, 10 premières"],
         ["Tendance mensuelle par quartier", "Occupation par type de restriction"],
-        ["Durée moyenne de stationnement par quartier (min)"]]
+        ["Durée moyenne de stationnement par quartier (min)", "Amendes par quartier (agrégées)"]]
 DASHBOARDS = {"parksense": ("ParkSense : stationnement à Melbourne", CITY),
-              "parksense-qualite": ("ParkSense : qualité des données (accès restreint)", [["Relevés rejetés par lot, avec leurs motifs"]])}
+              "parksense-controles": ("ParkSense : contrôles (accès restreint)", [["Contrôles pseudonymisés, 30 derniers jours"]])}
 
 
 def layout(rows, ids) -> dict:
@@ -154,7 +155,7 @@ def main() -> None:
         d.json_metadata = json.dumps({"color_scheme": "parksense",
                                        "label_colors": LEVELS, "refresh_frequency": 300, "cross_filters_enabled": True})
 
-    # Analyste : Gold. Data engineer : Gold et Silver. Administrateur : tout.
+    # Analyste : Gold. Data engineer : Gold et contrôles masqués. Administrateur : tout.
     gamma, sqllab = sm.find_role("Gamma").permissions, sm.find_role("sql_lab").permissions
     for role, schemas, login, secret in (("ParkSense Analyste", ["gold"], "analyste", "ANALYST_PASSWORD"),
                                          ("ParkSense Data engineer", ["gold", "silver"], "ingenieur", "ENGINEER_PASSWORD")):

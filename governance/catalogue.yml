@@ -8,17 +8,17 @@ owners:
 
 layers:
   bronze: {retention: P30D, description: "Messages bruts tels que reçus. Accès : administrateur. Conservation : 30 jours."}
-  silver: {retention: P365D, description: "Données contrôlées et typées. Accès : data engineer et administrateur. Conservation : 12 mois."}
+  silver: {retention: P365D, description: "Données contrôlées, typées, pseudonymisées. Accès : data engineer et administrateur. Conservation : 12 mois."}
   gold: {retention: null, description: "Agrégats sans donnée individuelle. Accès : analyste, data engineer, administrateur. Conservation illimitée."}
 
-# Aucune donnée personnelle dans le projet. Une colonne qui en contiendrait se signale par pii: Sensitive ou NonSensitive.
+# Sensitive = identifie une personne | NonSensitive = donnée personnelle pseudonymisée ou indirecte
 columns:
   key: {description: "Clé du message Kafka"}
   value: {description: "Message d'origine, non modifié"}
   offset: {description: "Position dans la partition Kafka"}
   _ingested_at: {description: "Heure d'arrivée dans le lakehouse, UTC"}
   _source: {description: "Origine de la ligne : fichier ou topic"}
-  source: {description: "melbourne_api : relevé réel de la ville"}
+  source: {description: "history, replay ou melbourne_api"}
   zone_id: {description: "Zone de stationnement de la ville"}
   kerbside_id: {description: "Identifiant de la place"}
   observed_at: {description: "Moment du relevé, UTC"}
@@ -35,14 +35,21 @@ columns:
   score: {description: "Score de saturation à 30 minutes, à comparer à threshold"}
   alert: {description: "Vrai si score >= threshold"}
   actual: {description: "Saturation réellement observée 30 minutes après ; NULL si pas encore connue"}
+  plate_hash: {description: "Plaque, SHA-256 salé", pii: NonSensitive}
+  officer_hash: {description: "Matricule de l'agent, SHA-256 salé. Administrateur seulement", pii: NonSensitive}
+  issued_at: {description: "Date et heure de l'amende, UTC. Peut révéler un déplacement", pii: NonSensitive}
 
 tables:
   bronze:
-    sensors_stream: {owner: membre1, description: "Relevés reçus de Kafka (API de Melbourne)."}
+    sensors_history: {owner: membre1, description: "Historique simulé des capteurs, chargé depuis des fichiers Parquet."}
+    sensors_stream: {owner: membre1, description: "Relevés reçus de Kafka (API de Melbourne ou rejeu)."}
+    fines_cdc: {owner: membre1, description: "Événements Debezium des amendes. SEULE table du lakehouse contenant des plaques en clair.", pii: {value: Sensitive}}
     reference: {owner: membre1, description: "Lignes CSV des référentiels. Non purgée : relue en entier à chaque passage.", retention: null}
   silver:
-    sensors: {owner: membre1, description: "Un état de place par relevé, avec la restriction en vigueur.", upstream: [bronze.sensors_stream, silver.dim_bay, silver.dim_zone_restriction_hour]}
-    quarantine_sensors: {owner: membre1, description: "Relevés rejetés par les contrôles, avec leurs motifs.", upstream: [bronze.sensors_stream]}
+    sensors: {owner: membre1, description: "Un état de place par relevé, avec la restriction en vigueur.", upstream: [bronze.sensors_history, bronze.sensors_stream, silver.dim_bay, silver.dim_zone_restriction_hour]}
+    fines: {owner: membre1, description: "Dernier état de chaque amende, plaque et agent pseudonymisés.", upstream: [bronze.fines_cdc, silver.dim_bay]}
+    quarantine_sensors: {owner: membre1, description: "Relevés rejetés par les contrôles, avec leurs motifs.", upstream: [bronze.sensors_history, bronze.sensors_stream]}
+    quarantine_fines: {owner: membre1, description: "Amendes rejetées par les contrôles, avec leurs motifs.", upstream: [bronze.fines_cdc]}
     quality_runs: {owner: membre1, description: "Un résultat Great Expectations par lot contrôlé.", retention: null}
     dim_bay: {owner: membre1, description: "Places équipées d'un capteur.", retention: null, upstream: [bronze.reference]}
     dim_zone: {owner: membre1, description: "Zones de stationnement.", retention: null, upstream: [bronze.reference]}
@@ -58,5 +65,6 @@ tables:
     occupancy_restriction: {owner: membre3, description: "Occupation par zone, mois, jour de semaine, heure et type de restriction.", upstream: [silver.sensors]}
     saturation_day: {owner: membre3, description: "Minutes de saturation par zone et par jour.", upstream: [silver.sensors]}
     street_day: {owner: membre3, description: "Séjours, durées et dépassements par rue et par jour.", upstream: [silver.sensors]}
+    fines_zone_hour: {owner: membre3, description: "Amendes par zone, mois et heure. Cellules de moins de 5 amendes masquées.", upstream: [silver.fines]}
     forecast: {owner: membre3, description: "Prévisions à 30 minutes des dernières 24 h, modèle quotidien en production.", upstream: [silver.sensors]}
     model_run: {owner: membre3, description: "Mesures de chaque réentraînement sur les archives réelles de 2019 et décision de promotion.", upstream: [silver.archive_2019_counts]}

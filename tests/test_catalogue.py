@@ -31,10 +31,11 @@ def test_catalogue_et_purge_disent_la_meme_chose(cat):
 
 
 def test_etiquettes_pii(cat):
-    raw = c.column(cat, {"pii": {"value": "Sensitive"}}, {"name": "value", "type": "string"})
-    assert raw["tags"][0]["tagFQN"] == "PII.Sensitive"
-    assert c.column(cat, c.entry(cat, "bronze.sensors_stream"), {"name": "value", "type": "string"})["tags"] == []
-    assert c.column(cat, {}, {"name": "montant", "type": "decimal(8,2)"})["precision"] == 8
+    raw = c.column(cat, c.entry(cat, "bronze.fines_cdc"), {"name": "value", "type": "string"})
+    other = c.column(cat, c.entry(cat, "bronze.sensors_stream"), {"name": "value", "type": "string"})
+    assert raw["tags"][0]["tagFQN"] == "PII.Sensitive" and other["tags"] == []
+    assert c.column(cat, {}, {"name": "plate_hash", "type": "string"})["tags"][0]["tagFQN"] == "PII.NonSensitive"
+    assert c.column(cat, {}, {"name": "amount_aud", "type": "decimal(8,2)"})["precision"] == 8
 
 
 def test_table_oubliee_detectee(cat):

@@ -17,9 +17,9 @@ from pyspark.sql import functions as F
 from pyspark.sql.streaming import StreamingQueryListener
 
 from parksense import spark as sp
-from parksense.config import KAFKA, REFERENCES, TOPIC_SENSORS, table
+from parksense.config import KAFKA, REFERENCES, TOPIC_FINES, TOPIC_SENSORS, table
 
-QUERIES = {"sensors_stream": TOPIC_SENSORS,
+QUERIES = {"sensors_stream": TOPIC_SENSORS, "fines_cdc": TOPIC_FINES,
            "reference": ",".join(f"parking.reference.{r}" for r in REFERENCES)}
 ROWS = Counter("parksense_bronze_rows_total", "Lignes écrites en Bronze", ["table"])
 LAG = Gauge("parksense_bronze_lag_messages", "Retard de la partition Kafka la plus en retard, en messages", ["table"])

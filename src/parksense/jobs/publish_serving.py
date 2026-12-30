@@ -15,9 +15,11 @@ from pyspark.sql import functions as F
 
 from parksense import spark as sp
 from parksense.config import SERVING_DSN, table
-from parksense.indicators import published_cube
+from parksense.indicators import boundary, reconcile_cube
+from parksense.jobs.gold_indicators import history_step
 
 DDL = Path(os.getenv("SERVING_SQL", "/app/infra/postgres/serving/gold.sql"))
+FINES_DAYS = 30
 
 
 def gold(spark, name):
@@ -28,15 +30,22 @@ def silver(spark, name):
     return sp.read(spark, table("silver", name))
 
 
+def occupancy_hour(spark) -> DataFrame:
+    # Mêmes lignes que `reconcile` : la source en direct se choisit sur Silver, pas sur le cube
+    return reconcile_cube(gold(spark, "occupation"), boundary(silver(spark, "sensors"))[1], history_step())
+
+
 SOURCES = {
     "gold.zone": lambda s: silver(s, "dim_zone").select("zone_id", "street", "area", "lat", "lon", "bay_count"),
     "gold.calendar": lambda s: silver(s, "dim_calendar").select("date", "is_holiday", "holiday_name"),
-    "gold.occupancy_hour": lambda s: published_cube(gold(s, "occupation")),
+    "gold.occupancy_hour": occupancy_hour,
     "gold.occupancy_restriction": lambda s: gold(s, "occupancy_restriction"),
     "gold.saturation_day": lambda s: gold(s, "saturation_day"),
     "gold.street_day": lambda s: gold(s, "street_day"),
+    "gold.fines_zone_hour": lambda s: gold(s, "fines_zone_hour"),
     "gold.quality_run": lambda s: silver(s, "quality_runs").select("dataset", "batch", "run_at", "total", "valid", "rejected", "gate_passed"),
-    "silver.quality_detail": lambda s: silver(s, "quality_runs").select("dataset", "batch", "run_at", "total", "rejected", F.to_json("reasons").alias("reasons")),
+    "restricted.fines": lambda s: silver(s, "fines").filter(F.col("issued_at") >= F.date_sub(F.current_date(), FINES_DAYS)).select(
+        "fine_id", "plate_hash", "officer_hash", "kerbside_id", "zone_id", "street", "issued_at", "offence", "amount_aud"),
     "gold.forecast": lambda s: gold(s, "forecast"),
     "gold.model_run": lambda s: gold(s, "model_run"),
 }

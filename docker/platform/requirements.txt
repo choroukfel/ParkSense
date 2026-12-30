@@ -7,6 +7,7 @@ pyarrow==17.0.0
 psycopg2-binary==2.9.10
 confluent-kafka==2.10.0
 prometheus-client==0.21.1
+Faker==37.1.0
 holidays==0.70
 requests==2.32.3
 PyYAML==6.0.2

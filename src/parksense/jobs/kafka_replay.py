@@ -49,7 +49,7 @@ def publish(day, session, speed):
         if error:
             failures.append(str(error))
 
-    # L'horloge du rejeu contrôle seulement l'envoi. observed_at reste l'instant UTC d'origine.
+    # L'horloge simulée contrôle seulement l'envoi. observed_at reste l'instant UTC d'origine.
     rows = pq.read_table(folder).sort_by([("observed_at", "ascending"), ("zone_id", "ascending")])
     origin = rows["observed_at"][0].as_py()
     start = time.monotonic()

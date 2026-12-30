@@ -1,7 +1,12 @@
-"""Réentraînement quotidien sur les données réelles de 2019."""
+"""Réentraînement quotidien et droit à l'effacement."""
+import json
+from pathlib import Path
+
 import pytest
 
+from parksense import spark as sp
 from parksense.jobs import daily_model as dm
+from parksense.jobs import erase_plate as er
 
 
 def f1(value):
@@ -36,3 +41,24 @@ def test_exemples_reels_versionnes(spark):
 def test_nom_de_campagne_refuse():
     with pytest.raises(ValueError):
         dm.folder("../silver")
+
+
+def test_effacement_bronze_sans_trace_dans_le_journal(spark, tmp_path, monkeypatch):
+    from parksense import config
+    monkeypatch.setattr(config, "LAKE", str(tmp_path))
+    event = lambda i, plate: json.dumps({"before": None, "after": {"fine_id": i, "license_plate": plate}, "op": "c"})
+    path = f"{tmp_path}/bronze/fines_cdc"
+    df = spark.createDataFrame([(event(1, "1AB-2CD"), "t", 0, 1), (event(2, "9ZZ-9ZZ"), "t", 0, 2), (None, "t", 0, 3)],
+                               "value STRING, topic STRING, partition INT, offset LONG")
+    sp.append(df.coalesce(1), path)
+    from pyspark.sql import functions as F
+    from parksense import silver as s
+    h = spark.range(1).select(s.pseudonymize(F.lit(er.normalize("1ab 2cd")), config.pii_salt())).first()[0]
+    assert er.delete_matching(spark, path, er.bronze_matches(spark, h), ["topic", "partition", "offset"]) == 1
+    assert er.bronze_matches(spark, h).count() == 0
+    assert sorted(r.offset for r in sp.read(spark, path).collect()) == [2, 3]
+    spark.conf.set("spark.databricks.delta.retentionDurationCheck.enabled", "false")
+    sp.DeltaTable.forPath(spark, path).vacuum(0)
+    assert spark.read.parquet(path).filter("value LIKE '%1AB-2CD%'").count() == 0
+    log = "".join(p.read_text() for p in Path(path, "_delta_log").glob("*.json"))
+    assert "1AB-2CD" not in log and "1AB2CD" not in log
