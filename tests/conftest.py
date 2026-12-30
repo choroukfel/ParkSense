@@ -2,8 +2,6 @@ import os
 
 import pytest
 
-os.environ.setdefault("PII_SALT", "sel-de-test-0123456789")
-
 
 @pytest.fixture(scope="session")
 def spark(tmp_path_factory):

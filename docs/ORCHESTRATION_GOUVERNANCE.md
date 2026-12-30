@@ -15,7 +15,7 @@ création). Chacun exécute alors aussitôt sa dernière échéance, inutile de 
 ## La chaîne quotidienne
 
 ```
-rafraichir_referentiels → charger_historique → silver_referentiels → qualite_et_silver_{capteurs, amendes}
+rafraichir_referentiels → silver_referentiels → qualite_et_silver_capteurs
    → gold_cube → gold_indicateurs → rafraichir_dashboard
                                   → entrainement → evaluation → promotion → previsions → rafraichir_previsions
 ```
@@ -34,26 +34,28 @@ La nuit commence à 2 h (Casablanca), la purge à 6 h.
 
 | | `parksense-saturation` (Membre 2) | `parksense-saturation-quotidien` (Airflow) |
 |---|---|---|
-| Données | archives réelles de 2019 | Silver : historique simulé, API en direct |
+| Données | archives réelles de 2019 | les mêmes, regroupées dans `data/archive_2019/examples.parquet` |
 | Entraîné | une fois, campagne `riyadh-01` | chaque nuit |
 | Sert à | scoring en continu du rejeu | prévisions des tableaux de bord |
 
 Les variables, les six variantes et les mesures sont les mêmes (code du Membre 2). Les noms sont séparés pour que la
 promotion du modèle quotidien ne change pas le scoring des archives.
 
-- **Découpage** : 70 % entraînement, 15 % validation, 15 % test, dans l'ordre du temps.
+- **Découpage du Membre 2** : janvier à septembre pour apprendre, octobre pour choisir, novembre pour tester.
 - **Seuil d'alerte** : choisi sur la validation, jamais sur le test.
 - **Promotion** : le candidat et le modèle en production sont mesurés sur la même période de test. L'alias `production`
   ne change que si le F1 du candidat est strictement supérieur. Le tout premier modèle est promu d'office.
-- **Rejeu exclu de l'entraînement** : il recopie l'historique, des exemples appris se retrouveraient en test.
-- **Limite** : ces scores portent sur des données simulées. Seuls les résultats du Membre 2 sur 2019 parlent de Melbourne.
+- **Fichier versionné** : 21,3 millions d'exemples réels regroupés, sans téléchargement à faire. Le refaire : voir
+  [ARCHIVES.md](ARCHIVES.md) jusqu'à `prepare_training`, puis `jobs/export_examples.py`.
+- **Limite 1** : l'archive ne change pas, donc chaque nuit redonne le même modèle, qui n'est pas promu une seconde fois.
+- **Limite 2** : le score mesure novembre 2019. Les prévisions du jour portent sur les capteurs actuels, dont les zones diffèrent.
 
 ## Tableaux de bord
 
 | Outil | Tableau | Pour qui |
 |---|---|---|
 | Superset | [Stationnement à Melbourne](http://localhost:18088/superset/dashboard/parksense/) : carte, prévisions, profils, saturation, dépassements, tendances, jours fériés | analyste, direction |
-| Superset | [Contrôles](http://localhost:18088/superset/dashboard/parksense-controles/) : amendes pseudonymisées, plaque tronquée | data engineer |
+| Superset | [Qualité des données](http://localhost:18088/superset/dashboard/parksense-qualite/) : relevés rejetés par lot et motifs | data engineer |
 | Grafana | [Exploitation](http://localhost:13000/d/parksense-exploitation) : débit Kafka, retard, fraîcheur, latence, qualité, alertes | exploitation |
 | Grafana | [Carte des zones](http://localhost:13000/d/parksense-carte) : occupation et prévisions sur fond OpenStreetMap | mobilité |
 | Grafana | [Prévisions Kafka](http://localhost:13000/d/parksense-scoring) (Membre 2) | exploitation |
@@ -61,64 +63,38 @@ promotion du modèle quotidien ne change pas le scoring des archives.
 Les tableaux Superset sont recréés depuis `infra/superset/bootstrap.py` à chaque démarrage : pour modifier un graphique,
 l'enregistrer sous un autre nom ou changer ce fichier.
 
-Un taux se calcule toujours par `SUM(occupied_minutes) / SUM(place_minutes)`. Les place-minutes rendent comparables
-l'historique (un relevé toutes les 5 min) et le rejeu (un par minute).
-
-**Batch et flux réconciliés** : l'historique fait foi jusqu'à son dernier relevé. Ensuite vient l'API de la ville si elle
-fournit des capteurs actifs, sinon le rejeu. Jamais les deux.
+Un taux se calcule toujours par `SUM(occupied_minutes) / SUM(place_minutes)` : un relevé par place et par minute. Seuls les
+capteurs actifs de l'API de la ville comptent.
 
 ## Contrôle d'accès
 
 | Rôle | Lakehouse | PostgreSQL `serving` | Superset |
 |---|---|---|---|
 | Analyste | gold | `ps_analyst` : `gold` | `analyste` |
-| Data engineer | silver, gold | `ps_engineer` : `gold`, `silver` (contrôles masqués) | `ingenieur` |
-| Administrateur | tout | `restricted` : hash complets, agents, registre d'effacement | `admin` |
+| Data engineer | silver, gold | `ps_engineer` : `gold`, `silver` (motifs de rejet) | `ingenieur` |
+| Administrateur | tout | tout | `admin` |
 
 Mots de passe Superset de `analyste` et `ingenieur` : `ANALYST_PASSWORD` et `ENGINEER_PASSWORD` dans `.env`. Même depuis
 SQL Lab, la connexion utilisée passe par le rôle PostgreSQL correspondant : la base refuse ce que l'interface laisserait passer.
 
-## RGPD et loi 09-08
+## Vie privée et conservation
+
+**ParkSense ne traite aucune donnée personnelle** : un capteur dit si une place est occupée, jamais par qui. Ni plaque, ni
+conducteur, ni agent. C'est la minimisation demandée par le RGPD et la loi 09-08.
 
 | Mesure | Réalisation |
 |---|---|
-| Pseudonymisation | SHA-256 salé à l'entrée de Silver (Membre 1) |
-| Minimisation | Gold : amendes par zone, mois et heure, cellules de moins de 5 masquées |
 | Conservation | `jobs/purge.py`, chaque jour : Bronze 30 jours, Silver 12 mois, Gold sans limite |
-| Effacement | `jobs/erase_plate.py`, à la demande |
-| Preuve | `restricted.erasure_log`, sans plaque ni hash |
-
-Voir ce qui serait purgé, sans rien supprimer :
+| Accès | chaque rôle ne lit que ses couches |
+| Vigilance | une colonne personnelle ajoutée un jour se signale par `pii` dans le catalogue |
 
 ```powershell
-docker compose run --rm batch python -m parksense.jobs.purge --dry-run
+docker compose run --rm batch python -m parksense.jobs.purge --dry-run     # ce qui serait purgé, sans rien supprimer
 ```
 
-### Démontrer le droit à l'effacement (environ 4 minutes)
-
-`postgres`, `kafka`, `connect` et `bronze-stream` doivent tourner, et le DAG quotidien être au repos.
-
-```powershell
-# 1. choisir une plaque
-docker compose exec postgres psql -U postgres -d parking_ops -c "SELECT license_plate, count(*) FROM fines GROUP BY 1 ORDER BY 2 DESC LIMIT 3"
-# 2. l'effacer : elle est demandée au clavier, pour ne pas rester dans l'historique du terminal
-docker compose run --rm effacement --reference DEMANDE-001
-# 3. consulter le registre
-docker compose exec postgres psql -U postgres -d serving -c "SELECT * FROM restricted.erasure_log"
-```
-
-Le job finit par relire les fichiers Parquet présents sur le disque et échoue si la plaque y est encore.
-
-### À savoir pour la soutenance
-
-- **Pourquoi `VACUUM` ?** Un `DELETE` Delta crée une nouvelle version, l'ancien fichier garde la plaque.
-- **Pourquoi un `MERGE` ?** `DELETE WHERE plaque = 'X'` inscrirait la plaque dans le journal Delta.
-- **Kafka** : la suppression y est asynchrone, par compaction, et au plus tard après 7 jours.
-- **Purge quotidienne** : une ligne purgée disparaît du disque au plus 7 jours après, le temps que `VACUUM` la retire.
+- **Pourquoi `VACUUM` ?** Un `DELETE` Delta crée une nouvelle version, l'ancien fichier reste. Une ligne purgée disparaît du
+  disque au plus 7 jours après.
 - **Purge et recalcul** : Gold est recalculé depuis Silver, mais pas pour les mois que Silver n'a plus en entier.
-- **`check_pipeline`** compare Bronze à tout l'historique généré : il signalera un écart après la première purge, au bout
-  de 30 jours.
-- **Sauvegardes** : le projet n'en fait pas. En production, elles entreraient dans le périmètre de l'effacement.
 
 ## Catalogue OpenMetadata
 

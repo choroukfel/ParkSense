@@ -97,6 +97,15 @@ notamment parce que la forêt tire des groupes et que les seuils de coupure peuv
 Pour chaque variante équilibrée, on multiplie la fréquence par un coefficient qui donne à chacune
 des deux classes la moitié du poids total. Pour évaluer, seules les fréquences réelles comptent.
 
+### Fichier utilisé chaque nuit par Airflow
+
+`data/archive_2019/examples.parquet` contient tous les exemples regroupés des trois périodes, dans 1 Mo versionné avec le code :
+aucun téléchargement n'est nécessaire pour entraîner. Le refaire après `prepare_training` :
+
+```bash
+docker compose run --rm --no-deps -u root -v ./data:/app/data batch python -m parksense.jobs.export_examples riyadh-02
+```
+
 ### Choix sur octobre
 
 On teste chaque score distinct comme seuil d'alerte sur octobre et on maximise le F1 de la classe

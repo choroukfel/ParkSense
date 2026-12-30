@@ -8,7 +8,6 @@ Seul le tarif est une hypothèse : la ville ne le publie plus dans ces jeux de d
 """
 import csv
 import io
-import json
 import math
 import re
 import sys
@@ -134,9 +133,7 @@ def main() -> None:
         zone_street[z][clean(s["onstreet"])] += 1
         zone_bounds.setdefault(z, (clean(s["streetfrom"]), clean(s["streetto"])))
 
-    # Photo réelle des capteurs : sert de référentiel ET de calibrage du générateur
-    bay_rows, zone_points, snapshot = [], defaultdict(list), []
-    last_change = max(datetime.fromisoformat(s["status_timestamp"]) for s in sensors)
+    bay_rows, zone_points = [], defaultdict(list)
     for s in sensors:
         lat, lon = (float(v) for v in s["location"].split(","))
         zone = int(s["zone_number"]) if s["zone_number"] else None
@@ -145,9 +142,6 @@ def main() -> None:
         bay_rows.append([int(s["kerbsideid"]), f"{lat:.6f}", f"{lon:.6f}", zone, street or "Rue inconnue"])
         if zone:
             zone_points[zone].append((lat, lon))
-        changed = datetime.fromisoformat(s["status_timestamp"])
-        snapshot.append([int(s["kerbsideid"]), int(s["status_description"] == "Present"),
-                         int((last_change - changed).total_seconds() // 60)])
     write(out / "bays.csv", ["kerbside_id", "lat", "lon", "zone_id", "street"], sorted(bay_rows))
 
     zone_rows = []
@@ -172,11 +166,6 @@ def main() -> None:
                                      "max_stay_minutes", "tariff_aud_h"], sorted(rules))
     write(out / "calendar.csv", ["date", "is_holiday", "holiday_name", "event"], calendar_rows())
     write(out / "weather.csv", ["hour_utc", "temperature_c", "rain_mm"], weather_rows())
-
-    write(out / "snapshot.csv", ["kerbside_id", "occupied", "minutes_since_change"], sorted(snapshot))
-    (out / "snapshot_meta.json").write_text(json.dumps({
-        "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "last_status_change": last_change.isoformat(), "sensors": len(sensors)}, indent=1), encoding="utf-8")
 
 
 if __name__ == "__main__":

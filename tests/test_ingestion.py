@@ -1,15 +1,12 @@
-"""Tests sans Spark : restrictions, référentiels, générateur et rejeu."""
-from datetime import datetime, timedelta, timezone
+"""Tests sans Spark : restrictions, référentiels et relevés de l'API."""
+import json
+from datetime import datetime, timezone
 
-import numpy as np
 import pytest
 
-from parksense.jobs import replay
-from parksense.jobs.generate_history import ar1, profile
+from parksense.jobs.live_sensors import messages
 from parksense.jobs.prepare_reference import clean, in_ring, parse_restriction
 from parksense.restrictions import hourly_grid, parse_days
-
-UTC = timezone.utc
 
 
 @pytest.mark.parametrize("code, expected", [
@@ -45,40 +42,10 @@ def test_point_dans_polygone():
     assert in_ring(1, 1, square) and not in_ring(3, 1, square)
 
 
-def test_bureaux_pleins_a_midi_en_semaine():
-    hours, no = np.array([3.0, 12.5]), np.array([False, False])
-    night, noon = profile("bureaux", hours, no, no)
-    assert noon - night > 2
-    assert profile("bureaux", hours, ~no, no)[1] < noon      # week-end plus calme
-
-
-def test_bruit_autocorrele():
-    x = ar1(np.random.default_rng(0), 20_000, 1, 0.95, 0.5)[:, 0]
-    assert abs(x.std() - 0.5) < 0.08
-    assert np.corrcoef(x[:-1], x[1:])[0, 1] > 0.9
-
-
-END = datetime(2026, 12, 22, tzinfo=UTC)
-
-
-@pytest.mark.parametrize("tick, weeks", [
-    (END - timedelta(minutes=1), 0), (END, 1), (END + timedelta(days=6, hours=23), 1), (END + timedelta(days=7), 2)])
-def test_rejeu_decale_de_semaines_entieres(tick, weeks):
-    shift = replay.week_shift(tick, END)
-    assert shift == timedelta(weeks=weeks)
-    assert tick - shift < END and (tick - shift).weekday() == tick.weekday()
-
-
-def test_message_rejoue(monkeypatch):
-    seen = []
-
-    def fake(source):
-        seen.append(source)
-        return [{"kerbsideid": 7, "zone_number": 1, "status_description": "Present", "lat": -37.8, "lon": 144.9,
-                 "status_timestamp": source - timedelta(minutes=3)}]
-    monkeypatch.setattr(replay, "snapshot", fake)
-    tick = END + timedelta(hours=10, minutes=33)
-    (key, value), = replay.messages(tick, {"step_minutes": 5, "end": END.isoformat()})
-    assert key == "7" and '"observed_at":"2026-12-22T10:33:00+00:00"' in value and '"source":"replay"' in value
-    assert seen == [datetime(2026, 12, 15, 10, 30, tzinfo=UTC)]                    # dernier relevé connu, une semaine avant
-    assert '"status_timestamp":"2026-12-22T10:27:00+00:00"' in value               # décalé du même écart, jamais futur
+def test_message_de_lapi():
+    row = {"kerbsideid": 7, "zone_number": 1, "status_description": "Present", "status_timestamp": "2026-12-22T10:27:12+00:00",
+           "lastupdated": "2026-12-22T10:30:00+00:00", "location": {"lon": 144.9, "lat": -37.8}}
+    at = datetime(2026, 12, 22, 10, 33, 41, tzinfo=timezone.utc)
+    (key, value), = messages([row, {"kerbsideid": None}], at)       # une place sans identifiant est ignorée
+    assert key == "7"
+    assert json.loads(value) == row | {"kerbsideid": "7", "observed_at": "2026-12-22T10:33:00+00:00", "source": "melbourne_api"}

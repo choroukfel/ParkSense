@@ -3,7 +3,7 @@
 Incrémental et idempotent : chaque table Bronze est lue comme un flux Delta avec checkpoint, et chaque lot est écrit
 avec un numéro de transaction. Relancer le job après une panne ne perd ni ne duplique rien.
 
-    python -m parksense.jobs.bronze_to_silver [references|sensors|fines ...]
+    python -m parksense.jobs.bronze_to_silver [references|sensors ...]
 
 Un lot refusé bloque les suivants : on ne laisse pas une source cassée alimenter Silver. Après avoir lu le rapport,
 QUALITY_GATE=warn accepte le lot : ses lignes valides passent, les autres vont en quarantaine.
@@ -21,7 +21,7 @@ from pyspark.sql import functions as F
 from parksense import quality as q
 from parksense import silver as s
 from parksense import spark as sp
-from parksense.config import pii_salt, table
+from parksense.config import table
 from parksense.restrictions import hourly_grid
 
 # Clé naturelle et types de chaque fichier de référence
@@ -105,8 +105,7 @@ def drain(spark, source: str, checkpoint: str, handler, **options) -> None:
     if not sp.exists(spark, path):
         print(f"  {source} : absent de Bronze, ignoré")
         return
-    # La purge et le droit à l'effacement réécrivent des fichiers Bronze déjà traités. Sans cette option, le flux
-    # s'arrêterait sur ces commits. Ils ne contiennent jamais de donnée nouvelle : les ignorer ne perd rien.
+    # La purge réécrit des fichiers Bronze déjà traités. Sans cette option, le flux s'arrêterait sur ces commits. Ils ne contiennent jamais de donnée nouvelle : les ignorer ne perd rien.
     reader = spark.readStream.format("delta").option("skipChangeCommits", "true")
     for k, v in options.items():
         reader = reader.option(k, v)
@@ -120,83 +119,46 @@ def sensors(spark: SparkSession) -> None:
     grid = sp.read(spark, table("silver", "dim_zone_restriction_hour")).drop("restriction_code", "tariff_aud_h")
     target = table("silver", "sensors")
 
-    def handler(source: str, parse, merge: bool):
-        def process(df: DataFrame, batch_id: int) -> None:
-            if df.isEmpty():
-                return
-            batch = f"{source}-{batch_id:05d}"
-            tagged = q.tag(s.prepare_sensors(parse(df), bays), q.SENSOR_RULES, ["kerbside_id", "observed_at"])
-            tagged = tagged.persist(StorageLevel.DISK_ONLY)
-            try:
-                valid, rejected = gate(spark, tagged, q.SENSOR_RULES, "capteurs", batch)
-                quarantine(rejected, "quarantine_sensors", f"quarantaine-{source}", batch_id, batch)
-                clean = s.conform_sensors(valid, grid)
-                if merge and sp.exists(spark, target):
-                    # Le même relevé peut revenir (renvoi NiFi, rejeu relancé) : inséré une seule fois, et la copie
-                    # est gardée en quarantaine. Écrite AVANT le MERGE : après une panne, le lot relancé trouverait
-                    # sinon ses propres lignes déjà en Silver. Ne compte pas dans le contrôle : relancer un rejeu est normal.
-                    dates = [r[0] for r in clean.select("event_date").distinct().collect()]
-                    known = (sp.read(spark, target).filter(F.col("event_date").isin(dates))
-                             .select("kerbside_id", "observed_at"))
-                    again = (valid.join(known, ["kerbside_id", "observed_at"], "left_semi")
-                             .withColumn("reject_reasons", F.array(F.lit("deja_en_silver"))))
-                    quarantine(again, "quarantine_sensors", f"deja-en-silver-{source}", batch_id, batch)
-                    if dates:
-                        prune = "t.event_date IN (" + ", ".join(f"DATE'{d}'" for d in dates) + ")"
-                        (DeltaTable.forPath(spark, target).alias("t")
-                         .merge(clean.alias("s"), f"{prune} AND t.event_date = s.event_date AND "
-                                                  "t.kerbside_id = s.kerbside_id AND t.observed_at = s.observed_at")
-                         .whenNotMatchedInsertAll().execute())
-                else:
-                    # Trier par place rend les colonnes très compressibles ; découper par plage garde l'écriture parallèle
-                    ordered = (clean.repartitionByRange(8, "event_date", "kerbside_id")
-                               .sortWithinPartitions("event_date", "kerbside_id", "observed_at"))
-                    write_once(ordered, target, f"silver-{source}", batch_id, "event_date")
-            finally:
-                tagged.unpersist()
-        return process
+    def process(df: DataFrame, batch_id: int) -> None:
+        if df.isEmpty():
+            return
+        batch = f"flux-{batch_id:05d}"
+        tagged = q.tag(s.prepare_sensors(s.from_stream(df), bays), q.SENSOR_RULES, ["kerbside_id", "observed_at"])
+        tagged = tagged.persist(StorageLevel.DISK_ONLY)
+        try:
+            valid, rejected = gate(spark, tagged, q.SENSOR_RULES, "capteurs", batch)
+            quarantine(rejected, "quarantine_sensors", "quarantaine-flux", batch_id, batch)
+            clean = s.conform_sensors(valid, grid)
+            if sp.exists(spark, target):
+                # Le même relevé peut revenir (renvoi NiFi, NiFi et le service `capteurs` ensemble) : inséré une seule fois,
+                # et la copie est gardée en quarantaine. Écrite AVANT le MERGE : après une panne, le lot relancé trouverait
+                # sinon ses propres lignes déjà en Silver. Ne compte pas dans le contrôle : un renvoi est normal.
+                dates = [r[0] for r in clean.select("event_date").distinct().collect()]
+                known = (sp.read(spark, target).filter(F.col("event_date").isin(dates))
+                         .select("kerbside_id", "observed_at"))
+                again = (valid.join(known, ["kerbside_id", "observed_at"], "left_semi")
+                         .withColumn("reject_reasons", F.array(F.lit("deja_en_silver"))))
+                quarantine(again, "quarantine_sensors", "deja-en-silver-flux", batch_id, batch)
+                if dates:
+                    prune = "t.event_date IN (" + ", ".join(f"DATE'{d}'" for d in dates) + ")"
+                    (DeltaTable.forPath(spark, target).alias("t")
+                     .merge(clean.alias("s"), f"{prune} AND t.event_date = s.event_date AND "
+                                              "t.kerbside_id = s.kerbside_id AND t.observed_at = s.observed_at")
+                     .whenNotMatchedInsertAll().execute())
+            else:
+                # Trier par place rend les colonnes très compressibles ; découper par plage garde l'écriture parallèle
+                ordered = (clean.repartitionByRange(8, "event_date", "kerbside_id")
+                           .sortWithinPartitions("event_date", "kerbside_id", "observed_at"))
+                write_once(ordered, target, "silver-flux", batch_id, "event_date")
+        finally:
+            tagged.unpersist()
 
-    drain(spark, "sensors_history", "silver_sensors_history", handler("historique", s.from_history, False), maxFilesPerTrigger=4)
-    drain(spark, "sensors_stream", "silver_sensors_stream", handler("flux", s.from_stream, True), maxBytesPerTrigger="256m")
+    drain(spark, "sensors_stream", "silver_sensors_stream", process, maxBytesPerTrigger="256m")
     if sp.exists(spark, target):
         print(f"  sensors : {sp.read(spark, target).count():,} lignes en Silver")
 
 
-def fines(spark: SparkSession) -> None:
-    bays, salt = sp.read(spark, table("silver", "dim_bay")), pii_salt()
-    target = table("silver", "fines")
-
-    def process(df: DataFrame, batch_id: int) -> None:
-        changes = s.latest_changes(df, salt).persist(StorageLevel.DISK_ONLY)
-        if changes.isEmpty():
-            return
-        batch = f"amendes-{batch_id:05d}"
-        deletes = changes.filter("op = 'd'").select("fine_id", "lsn")
-        tagged = q.tag(s.prepare_fines(changes.filter("op <> 'd'"), bays), q.FINE_RULES).persist(StorageLevel.DISK_ONLY)
-        try:
-            if not tagged.isEmpty():
-                valid, rejected = gate(spark, tagged, q.FINE_RULES, "amendes", batch)
-                quarantine(rejected, "quarantine_fines", "q-fines", batch_id, batch)
-                rows = valid.select("fine_id", "plate_hash", "officer_hash", "kerbside_id", "zone_id", "street", "issued_at",
-                                    "offence", "amount_aud", "lsn", "_source", "_ingested_at")
-                if sp.exists(spark, target):
-                    (DeltaTable.forPath(spark, target).alias("t").merge(rows.alias("s"), "t.fine_id = s.fine_id")
-                     .whenMatchedUpdateAll(condition="s.lsn >= t.lsn").whenNotMatchedInsertAll().execute())
-                else:
-                    sp.append(rows, target)
-            if sp.exists(spark, target) and not deletes.isEmpty():
-                (DeltaTable.forPath(spark, target).alias("t").merge(deletes.alias("s"), "t.fine_id = s.fine_id")
-                 .whenMatchedDelete(condition="s.lsn >= t.lsn").execute())
-        finally:
-            tagged.unpersist()
-            changes.unpersist()
-
-    drain(spark, "fines_cdc", "silver_fines", process, maxBytesPerTrigger="256m")
-    if sp.exists(spark, target):
-        print(f"  fines : {sp.read(spark, target).count():,} lignes en Silver")
-
-
-STEPS = {"references": references, "sensors": sensors, "fines": fines}
+STEPS = {"references": references, "sensors": sensors}
 
 if __name__ == "__main__":
     session = sp.get_spark("bronze-to-silver")

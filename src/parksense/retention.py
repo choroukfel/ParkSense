@@ -2,10 +2,8 @@
 
 Bronze 30 jours après ingestion, Silver 12 mois, Gold sans limite (données agrégées).
 """
-import json
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
-from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
@@ -31,12 +29,8 @@ class Policy:
 # conservation est nécessaire pour reproduire l'entraînement du Membre 2.
 POLICIES = [
     Policy("bronze", "sensors_stream", "ingest_date"),
-    Policy("bronze", "fines_cdc", "ingest_date"),
-    Policy("bronze", "sensors_history", "_ingested_at"),
     Policy("silver", "sensors", "event_date"),
-    Policy("silver", "fines", "issued_at"),
     Policy("silver", "quarantine_sensors", "quarantined_at"),
-    Policy("silver", "quarantine_fines", "quarantined_at"),
 ]
 # bronze/reference n'est pas purgée : Silver relit la table entière à chaque passage et les référentiels ne contiennent
 # aucune donnée personnelle.
@@ -44,22 +38,6 @@ POLICIES = [
 
 def today_utc() -> date:
     return datetime.now(timezone.utc).date()
-
-
-def _ledger() -> Path:
-    return Path(table("bronze", "_purged_history.json"))
-
-
-def purged_history_days() -> set[str]:
-    """Jours d'historique déjà chargés puis purgés de Bronze."""
-    return set(json.loads(_ledger().read_text())) if _ledger().exists() else set()
-
-
-def remember_history_days(days: set[str]) -> None:
-    """À appeler AVANT la suppression : une panne entre les deux ne doit pas provoquer de rechargement."""
-    temp = _ledger().with_suffix(".tmp")
-    temp.write_text(json.dumps(sorted(purged_history_days() | days)))
-    temp.replace(_ledger())
 
 
 def gold_floor(today: date) -> date:

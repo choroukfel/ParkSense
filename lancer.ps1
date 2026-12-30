@@ -1,9 +1,8 @@
 # Lance ParkSense apres un simple telechargement du ZIP. Peut etre relance sans risque.
-#   lancer.cmd              essai rapide : 14 jours simules, flux rejoue
-#   lancer.cmd -Complet     volume complet : 84 jours, 1 million d'amendes (a choisir au tout premier lancement)
-#   lancer.cmd -AvecNiFi    ajoute NiFi (flux reel de Melbourne, 745 Mo a telecharger) a la place du rejeu
+#   lancer.cmd              capteurs reels de Melbourne, un releve par minute
+#   lancer.cmd -AvecNiFi    memes capteurs, lus par NiFi (745 Mo de plus a telecharger)
 # Sans accents : Windows PowerShell 5 lit mal les fichiers UTF-8.
-param([switch]$Complet, [switch]$AvecNiFi)
+param([switch]$AvecNiFi)
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 function Stop-IfFailed($message) { if ($LASTEXITCODE -ne 0) { Write-Host "ECHEC : $message" -ForegroundColor Red; exit 1 } }
@@ -24,9 +23,6 @@ if (-not (Test-Path .env)) {
         }
         "$key=$value"
     })
-    if (-not $Complet) {
-        $text = $text -replace '(?m)^HISTORY_DAYS=\d+', 'HISTORY_DAYS=14' -replace '(?m)^FINES_ROWS=\d+', 'FINES_ROWS=100000'
-    }
     [IO.File]::WriteAllText("$PSScriptRoot\.env", $text)
     Write-Host ".env cree avec des mots de passe aleatoires."
 }
@@ -34,22 +30,17 @@ if (-not (Test-Path .env)) {
 # 2. Images et services
 docker version --format "Docker {{.Server.Version}}"
 Stop-IfFailed "ouvrir Docker Desktop, attendre qu'il soit pret, puis relancer."
-$profiles = "--profile", "orchestration", "--profile", "restitution"
+$profiles = "--profile", "orchestration", "--profile", "restitution", "--profile", "direct"
 $build = "bronze-stream", "connect", "airflow", "superset"
 $services = "connect-init", "bronze-stream", "quality-docs", "mlflow", "airflow", "superset", "kafka-exporter", "prometheus", "grafana"
-if ($AvecNiFi) { $build += "nifi"; $services += "nifi-init" }
+if ($AvecNiFi) { $build += "nifi"; $services += "nifi-init" } else { $services += "capteurs" }
 Write-Host "Construction des images : long la premiere fois."
 docker compose @profiles build @build
 Stop-IfFailed "construction des images. Si le message parle de certificat, voir docker/certs/README.md"
 docker compose @profiles up -d @services
 Stop-IfFailed "demarrage des services."
 
-# 3. Flux de capteurs, puis chaine quotidienne
-if (-not $AvecNiFi) {
-    if (docker ps -aq --filter "name=^parksense-replay$") { docker start parksense-replay }
-    else { docker compose --profile tools run -d --no-deps --name parksense-replay replay }
-    Stop-IfFailed "lancement du rejeu."
-}
+# 3. Chaine quotidienne. Un premier releve doit etre arrive avant
 Write-Host "Attente d'Airflow..."
 $ready = $false
 foreach ($i in 1..60) {
@@ -61,7 +52,9 @@ docker compose --profile orchestration exec -T airflow airflow dags unpause park
 Stop-IfFailed "activation de la chaine quotidienne."
 
 Write-Host ""
-Write-Host "ParkSense est lance. Au premier demarrage, les graphiques se remplissent en 15 a 20 minutes." -ForegroundColor Green
+Write-Host "ParkSense est lance. Les premiers graphiques arrivent en 15 a 20 minutes." -ForegroundColor Green
+Write-Host "Les donnees sont reelles : l'historique commence au premier lancement et grandit tant que ParkSense tourne."
+Write-Host "Pour actualiser les graphiques : dans Airflow, relancer parksense_quotidien."
 Write-Host "  Superset  http://localhost:18088/superset/dashboard/parksense/   admin / SUPERSET_ADMIN_PASSWORD"
 Write-Host "  Airflow   http://localhost:18080                                 admin / AIRFLOW_ADMIN_PASSWORD"
 Write-Host "  Grafana   http://localhost:13000/d/parksense-exploitation        admin / GRAFANA_ADMIN_PASSWORD"

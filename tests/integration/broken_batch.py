@@ -1,4 +1,4 @@
-"""Publie des relevés au statut illisible : simule une source cassée, que Great Expectations doit refuser."""
+"""Publie des relevés au statut illisible : test de panne, que Great Expectations doit refuser."""
 import json
 from datetime import datetime, timedelta, timezone
 

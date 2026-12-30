@@ -1,6 +1,6 @@
 -- Base de service : tables lues par Superset et Grafana. Idempotent, appliqué par jobs/publish_serving.py (ps_serving).
 -- Les droits viennent des privilèges par défaut posés dans init/01_databases.sh :
---   gold -> analyste et data engineer | silver -> data engineer | restricted -> administrateur seulement.
+--   gold -> analyste et data engineer | silver -> data engineer.
 CREATE TABLE IF NOT EXISTS gold.zone (
   zone_id INT PRIMARY KEY, street TEXT, area TEXT, lat DOUBLE PRECISION, lon DOUBLE PRECISION, bay_count INT);
 CREATE TABLE IF NOT EXISTS gold.calendar (date DATE PRIMARY KEY, is_holiday INT, holiday_name TEXT);
@@ -13,8 +13,6 @@ CREATE TABLE IF NOT EXISTS gold.saturation_day (
   zone_id INT, local_date DATE, saturated_minutes BIGINT, observed_minutes BIGINT, peak_rate DOUBLE PRECISION);
 CREATE TABLE IF NOT EXISTS gold.street_day (
   zone_id INT, street TEXT, local_date DATE, stays BIGINT, limited_stays BIGINT, overstays BIGINT, stay_minutes DOUBLE PRECISION);
-CREATE TABLE IF NOT EXISTS gold.fines_zone_hour (
-  zone_id INT, month_start DATE, hour INT, fines BIGINT, amount_aud NUMERIC(14,2));
 CREATE TABLE IF NOT EXISTS gold.forecast (
   zone_id INT, observed_at TIMESTAMPTZ, target_at TIMESTAMPTZ, active_bays BIGINT, occupancy_rate DOUBLE PRECISION,
   score DOUBLE PRECISION, threshold DOUBLE PRECISION, alert BOOLEAN, actual BOOLEAN, model_version TEXT, predicted_at TIMESTAMPTZ);
@@ -26,19 +24,9 @@ CREATE TABLE IF NOT EXISTS gold.quality_run (
   dataset TEXT, batch TEXT, run_at TIMESTAMPTZ, total BIGINT, valid BIGINT, rejected BIGINT, gate_passed BOOLEAN);
 CREATE TABLE IF NOT EXISTS gold.publication (name TEXT PRIMARY KEY, published_at TIMESTAMPTZ, row_count BIGINT);
 
--- Contrôles pseudonymisés des 30 derniers jours : ligne à ligne, donc hors de Gold.
-CREATE TABLE IF NOT EXISTS restricted.fines (
-  fine_id BIGINT PRIMARY KEY, plate_hash TEXT, officer_hash TEXT, kerbside_id INT, zone_id INT, street TEXT,
-  issued_at TIMESTAMPTZ, offence TEXT, amount_aud NUMERIC(8,2));
-CREATE INDEX IF NOT EXISTS fines_plate ON restricted.fines (plate_hash);
--- Preuve d'exécution du droit à l'effacement. Ni plaque ni hash : le registre ne doit pas recréer la donnée effacée.
-CREATE TABLE IF NOT EXISTS restricted.erasure_log (
-  erased_at TIMESTAMPTZ DEFAULT now(), reference TEXT, rows_by_store JSONB);
-
--- Le data engineer voit les contrôles sans l'identifiant de l'agent, réservé à l'administrateur, et plaque tronquée.
-CREATE OR REPLACE VIEW silver.fines_masked AS
-  SELECT fine_id, left(plate_hash, 6) || '…' AS plate_masked, kerbside_id, zone_id, street, issued_at, offence, amount_aud
-  FROM restricted.fines;
+-- Motifs de rejet détaillés de chaque lot : réservés au data engineer.
+CREATE TABLE IF NOT EXISTS silver.quality_detail (
+  dataset TEXT, batch TEXT, run_at TIMESTAMPTZ, total BIGINT, rejected BIGINT, reasons TEXT);
 
 CREATE OR REPLACE VIEW gold.v_occupancy AS
   SELECT o.zone_id, z.street, z.area, z.lat, z.lon, o.local_date, date_trunc('month', o.local_date)::date AS month_start,
@@ -58,8 +46,6 @@ CREATE OR REPLACE VIEW gold.v_saturation AS
   FROM gold.saturation_day s JOIN gold.zone z USING (zone_id);
 CREATE OR REPLACE VIEW gold.v_street AS
   SELECT s.*, z.area FROM gold.street_day s JOIN gold.zone z USING (zone_id);
-CREATE OR REPLACE VIEW gold.v_fines AS
-  SELECT f.*, z.area FROM gold.fines_zone_hour f JOIN gold.zone z USING (zone_id);
 -- Dernière prévision de chaque zone, au dernier relevé disponible
 CREATE OR REPLACE VIEW gold.v_forecast_now AS
   SELECT f.zone_id, z.street, z.area, z.lat, z.lon, f.observed_at, f.target_at, f.active_bays, f.occupancy_rate, f.score,

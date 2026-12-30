@@ -1,4 +1,4 @@
-# À chaque push : tests unitaires, puis la chaîne complète sur une machine vierge avec un petit volume.
+# À chaque push : tests unitaires, puis la chaîne complète sur une machine vierge, avec les données réelles.
 name: CI
 on:
   push: {branches: [main]}
@@ -13,11 +13,10 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Secrets aléatoires et petit volume de données
+      - name: Secrets aléatoires et configuration
         run: |
           python3 scripts/init_env.py
-          sed -i 's/^HISTORY_DAYS=.*/HISTORY_DAYS=8/; s/^HISTORY_STEP_MINUTES=.*/HISTORY_STEP_MINUTES=15/; s/^FINES_ROWS=.*/FINES_ROWS=20000/' .env
-          for p in ml orchestration restitution catalogue tools "*"; do docker compose --profile "$p" config -q; done
+          for p in ml orchestration restitution catalogue tools direct "*"; do docker compose --profile "$p" config -q; done
       - name: Construire le socle
         run: docker compose build batch connect nifi
       - name: Tests unitaires
@@ -26,8 +25,8 @@ jobs:
         run: |
           docker compose up -d
           docker wait parksense-connect-init-1 parksense-nifi-init-1
-          docker compose logs connect-init nifi-init data-init
-          for s in connect-init nifi-init data-init; do [ "$(docker inspect -f '{{.State.ExitCode}}' parksense-$s-1)" = 0 ]; done
+          docker compose logs connect-init nifi-init
+          for s in connect-init nifi-init; do [ "$(docker inspect -f '{{.State.ExitCode}}' parksense-$s-1)" = 0 ]; done
       - name: L'API réelle de Melbourne arrive dans Kafka par NiFi
         run: |
           for i in $(seq 1 24); do

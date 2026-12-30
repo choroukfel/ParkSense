@@ -1,9 +1,8 @@
-"""Déclare les connecteurs Kafka Connect (idempotent) : Debezium et un lecteur par fichier de référence.
+"""Déclare les connecteurs Kafka Connect (idempotent) : un lecteur par fichier de référence.
 
     python -m parksense.jobs.deploy_connectors
     python -m parksense.jobs.deploy_connectors --reload   -> relit les CSV depuis le début (après régénération)
 """
-import json
 import os
 import sys
 import time
@@ -13,7 +12,6 @@ import requests
 from parksense.config import REFERENCES
 
 CONNECT = os.getenv("CONNECT_URL", "http://connect:8083")
-CONFIG = os.getenv("CONNECT_CONFIG_DIR", "/app/infra/connect")
 
 
 def file_source(name: str) -> dict:
@@ -51,8 +49,6 @@ def wait_running(names: list[str], timeout: int = 90) -> None:
 
 
 def main() -> None:
-    with open(f"{CONFIG}/debezium-fines.json", encoding="utf-8") as f:
-        connectors = {"fines-cdc": json.load(f)}
     files = {f"reference-{n}": file_source(n) for n in REFERENCES}
     if "--reload" in sys.argv:
         existing = call("GET", "/connectors").json()
@@ -61,9 +57,9 @@ def main() -> None:
             time.sleep(1)
             call("DELETE", f"/connectors/{n}/offsets")
             call("PUT", f"/connectors/{n}/resume")
-    for name, cfg in (connectors | files).items():
+    for name, cfg in files.items():
         call("PUT", f"/connectors/{name}/config", json=cfg)
-    wait_running(list(connectors | files))
+    wait_running(list(files))
 
 
 if __name__ == "__main__":

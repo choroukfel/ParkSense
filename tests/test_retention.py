@@ -1,4 +1,4 @@
-"""Purge et conservation : ce qui part, ce qui reste, et les deux pièges de Delta (flux et rechargement)."""
+"""Purge et conservation : ce qui part, ce qui reste, et le piège de Delta (flux après une purge)."""
 from datetime import date
 
 import pytest
@@ -20,26 +20,18 @@ def lake(tmp_path, monkeypatch):
 
 def test_limites():
     limits = {f"{p.layer}/{p.name}": p.cutoff(TODAY) for p in r.POLICIES}
-    assert limits["bronze/fines_cdc"] == date(2026, 11, 28)
-    assert limits["silver/fines"] == date(2025, 12, 28)
+    assert limits["bronze/sensors_stream"] == date(2026, 11, 28)
+    assert limits["silver/sensors"] == date(2025, 12, 28)
     assert r.gold_floor(TODAY) == date(2026, 1, 1)           # décembre 2025 est amputé en Silver : Gold fait foi
 
 
 def test_purge_seulement_les_lignes_expirees(spark, lake):
-    path = f"{lake}/bronze/fines_cdc"
+    path = f"{lake}/bronze/sensors_stream"
     sp.append(spark.sql("SELECT 1 AS id, DATE'2026-11-27' AS ingest_date UNION ALL SELECT 2, DATE'2026-11-28'"), path, "ingest_date")
-    policy = next(p for p in r.POLICIES if p.name == "fines_cdc")
+    policy = next(p for p in r.POLICIES if p.name == "sensors_stream")
     assert purge.purge(spark, policy, TODAY, dry_run=True) == 1 and sp.read(spark, path).count() == 2
     assert purge.purge(spark, policy, TODAY, dry_run=False) == 1
     assert [x.id for x in sp.read(spark, path).collect()] == [2]
-
-
-def test_un_jour_purge_nest_jamais_recharge(spark, lake):
-    path = f"{lake}/bronze/sensors_history"
-    sp.append(spark.sql("SELECT DATE'2026-10-05' AS landing_date, TIMESTAMP'2026-11-01 00:00:00' AS _ingested_at"), path)
-    policy = next(p for p in r.POLICIES if p.name == "sensors_history")
-    purge.purge(spark, policy, TODAY, dry_run=False)
-    assert r.purged_history_days() == {"2026-10-05"}
 
 
 def test_le_flux_silver_survit_a_une_purge(spark, lake):

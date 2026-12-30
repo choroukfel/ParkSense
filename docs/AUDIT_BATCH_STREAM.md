@@ -8,7 +8,7 @@ jusqu'à quand garder en mémoire les clés nécessaires pour traiter les évén
 | Étape | Gestion du temps et des doublons | Vérification |
 |---|---|---|
 | Kafka → Bronze de Membre 1 | Topic, partition, offset, date d'arrivée et message brut. Checkpoint par flux et sortie Delta. Pas de filtre temporel sur le brut. | Lecture de [stream_bronze.py](../src/parksense/jobs/stream_bronze.py) |
-| Bronze → Silver de Membre 1 | Micro-lots finis avec `availableNow`, contrôle qualité, détection par place et instant, quarantaine et MERGE du flux. | Lecture de [bronze_to_silver.py](../src/parksense/jobs/bronze_to_silver.py). Tests Kafka de l'équipe non relancés. |
+| Bronze → Silver de Membre 1 | Micro-lots finis avec `availableNow`, contrôle qualité, détection par place et instant, quarantaine et MERGE du flux. | Lecture de [bronze_to_silver.py](../src/parksense/jobs/bronze_to_silver.py).  |
 | Archives 2019 → Silver | Batch fini, dates locales converties en UTC, contrôle des compteurs, de la clé et du calendrier avant remplacement de la table Delta. | Calendrier annuel vérifié sur Silver. |
 | Silver → Gold | Recalcul intégral à partir de Silver. Une correction historique nécessite de relancer le calcul. | Les totaux sont contrôlés dans [check_archive.py](../tests/integration/check_archive.py). |
 | Exemples ML | Jointure exacte à +30 min sur la même source, zone et période. Entraînement, validation, test et rejeu séparés. | [Tests de frontières](../tests/test_archive_batch.py) |

@@ -108,7 +108,7 @@ def monitor(query, state, topic):
             last = p["batchId"]
             quality = p.get("observedMetrics", {}).get("input_quality", {})
             output = p.get("observedMetrics", {}).get("output_quality", {})
-            # Temps passé dans Kafka avant le démarrage du lot, indépendamment de l'année simulée.
+            # Temps passé dans Kafka avant le démarrage du lot, indépendamment de l'année rejouée.
             began = datetime.fromisoformat(p["timestamp"]).timestamp()
             stats = dict(batch=last, messages=p["numInputRows"], invalid=quality.get("invalid", 0),
                          small=quality.get("small", 0), age_seconds=max(0, began - (quality.get("oldest") or began)),

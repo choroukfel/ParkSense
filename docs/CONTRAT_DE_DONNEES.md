@@ -7,8 +7,7 @@ pull request avant d'être fusionné. Tous les horodatages sont en UTC, sauf `ob
 
 | Topic | Contenu | Producteur | Partitions |
 |---|---|---|---|
-| `parking.sensors.raw` | un message JSON par place et par relevé, clé = `kerbsideid` | NiFi ou rejeu | 4 |
-| `parking.fines.cdc` | enveloppe Debezium (`before`, `after`, `op`), clé = `fine_id` | Debezium | 2 |
+| `parking.sensors.raw` | un message JSON par place et par relevé, clé = `kerbsideid` | NiFi ou service `capteurs` | 4 |
 | `parking.reference.{bays,zones,restrictions,calendar,weather}` | lignes CSV | Kafka Connect | 1 |
 
 Message de `parking.sensors.raw` :
@@ -16,10 +15,10 @@ Message de `parking.sensors.raw` :
 ```json
 {"lastupdated":"2026-12-22T10:33:00+00:00","status_timestamp":"2026-12-22T10:27:12+00:00","zone_number":7084,
  "status_description":"Present","kerbsideid":"8735","location":{"lon":144.9612,"lat":-37.8022},
- "observed_at":"2026-12-22T10:33:00+00:00","source":"replay"}
+ "observed_at":"2026-12-22T10:33:00+00:00","source":"melbourne_api"}
 ```
 
-`source` vaut `melbourne_api` (NiFi) ou `replay`. **`status_timestamp` est le seul indicateur fiable de fraîcheur** :
+**`status_timestamp` est le seul indicateur fiable de fraîcheur** :
 `lastupdated` continue d'avancer même quand le flux de la ville est gelé.
 
 ## Silver (`/lake/silver/<table>`, format Delta)
@@ -44,20 +43,13 @@ préfixé par `archive:`. Aucune jointure directe avec les identifiants courants
 | `is_active_sensor` | boolean | faux si aucun changement d'état depuis 7 jours |
 | `restriction_type` | string | `payant`, `gratuit_limite`, `livraison`, `pmr`, `autre`, `aucune` à cette heure-là |
 | `max_stay_minutes` | int | durée maximale en vigueur (480 = pas de limite) |
-| `source` | string | `history`, `replay` ou `melbourne_api` |
+| `source` | string | `melbourne_api` |
 | `_ingested_at` | timestamp | arrivée en Bronze |
 
 **Règle à respecter partout** : filtrer `is_active_sensor` avant de calculer un taux d'occupation. Près de la moitié
 des capteurs de la ville sont dormants (3 010 sur 6 324) ; les compter fausserait les taux.
 
-Conséquence du gel du flux public (dernier changement le 14/12/2026) : plus de 7 jours après, **tous** les relevés de
-`source = 'melbourne_api'` sont inactifs. Aucun taux ni aucune prévision ne doit en sortir : utiliser le rejeu.
-
-### `fines` : dernier état valide de chaque amende
-
-`fine_id`, `plate_hash`, `officer_hash`, `kerbside_id`, `zone_id`, `street`, `issued_at`, `offence`, `amount_aud`,
-`lsn`, `_source`, `_ingested_at`. Les mises à jour et suppressions de PostgreSQL sont appliquées.
-`plate_hash` et `officer_hash` restent des **données personnelles pseudonymisées** : pas de publication ligne à ligne en Gold.
+Si le flux public gèle plus de 7 jours, **tous** les capteurs deviennent inactifs : aucun taux ni aucune prévision n'en sort.
 
 ### Référentiels
 
@@ -75,7 +67,7 @@ Ces tables portent aussi `_source` et `_ingested_at`. La météo n'est connue qu
 
 ### Qualité
 
-- `quarantine_sensors`, `quarantine_fines` : lignes rejetées, avec `reject_reasons` (liste) et `batch`.
+- `quarantine_sensors` : lignes rejetées, avec `reject_reasons` (liste) et `batch`.
   Le motif `deja_en_silver` désigne un relevé reçu une seconde fois dans un lot ultérieur : la première version fait foi.
 - `quality_runs` : une ligne par lot contrôlé (`total`, `valid`, `rejected`, `reasons`, `gate_passed`).
 
