@@ -4,3 +4,4 @@
 *.png binary
 *.docx binary
 *.pptx binary
+*.parquet binary

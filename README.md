@@ -120,6 +120,7 @@ Pendant un rejeu, arrêter NiFi (`docker compose stop nifi`) évite de mélanger
 |---|---|
 | 6 324 capteurs, positions, zones, rues, panneaux et [archives 2019–2020](docs/ARCHIVES.md) traitées séparément | Historique d'occupation du batch par défaut |
 | Relevés de l'API en direct | Forme des profils horaires, effets de la météo et des jours fériés |
+| Entraînement et test du modèle, Airflow compris : 21,3 millions d'exemples de 2019 (`data/archive_2019/`) | Occupation affichée quand le flux est rejoué |
 | Météo (Open-Meteo), jours fériés de l'État de Victoria | Amendes, plaques et agents (Faker) |
 | Niveau d'occupation par zone et capteurs dormants (photo du flux) | Tarifs horaires, absents des données publiées |
 

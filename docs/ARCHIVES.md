@@ -3,7 +3,25 @@
 Source sous licence CC BY, City of Melbourne Open Data, [2019](https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2019/)
 et [janvier–mai 2020](https://data.melbourne.vic.gov.au/explore/dataset/on-street-car-parking-sensor-data-2020-jan-may/).
 
+## Récupérer les données sur un autre PC
+
+Depuis la racine du projet, Python seul suffit pour télécharger les deux ZIP (environ 976 Mo).
+Le [script autonome](../scripts/download_melbourne.py) peut aussi être envoyé seul à un coéquipier.
+
+```bash
+python scripts/download_melbourne.py
+```
+
+Ajouter `--year 2019` pour récupérer uniquement les données utilisées pour le ML et le rejeu,
+ou `--year 2020` pour la période de comparaison. Le script vérifie chaque ZIP par SHA-256,
+y compris ceux déjà présents. Il conserve tout fichier existant dont l'empreinte diffère et
+signale une erreur. Après une interruption, relancer la commande pour reprendre au premier ZIP manquant.
+Le téléchargement ne transfère ni le modèle entraîné ni les volumes Docker.
+
+## Convertir les deux archives en Parquet
+
 Depuis la racine, dans un environnement Python local, installer DuckDB pour la préparation hors ligne.
+Si un ZIP manque pour une conversion, le script le télécharge et le vérifie automatiquement.
 Cette étape évite de charger les CSV complets en mémoire. Les traitements Spark utilisent les Parquet obtenus.
 
 ```bash
@@ -78,6 +96,15 @@ réduit la mémoire nécessaire. Les arbres peuvent différer d'un apprentissage
 notamment parce que la forêt tire des groupes et que les seuils de coupure peuvent changer.
 Pour chaque variante équilibrée, on multiplie la fréquence par un coefficient qui donne à chacune
 des deux classes la moitié du poids total. Pour évaluer, seules les fréquences réelles comptent.
+
+### Fichier utilisé chaque nuit par Airflow
+
+`data/archive_2019/examples.parquet` contient tous les exemples regroupés des trois périodes, dans 1 Mo versionné avec le code :
+aucun téléchargement n'est nécessaire pour entraîner. Le refaire après `prepare_training` :
+
+```bash
+docker compose run --rm --no-deps -u root -v ./data:/app/data batch python -m parksense.jobs.export_examples riyadh-02
+```
 
 ### Choix sur octobre
 

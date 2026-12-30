@@ -50,7 +50,7 @@ CHARTS = {
         sql("Alertes", "COUNT(*) FILTER (WHERE alert)"), ",d", "au dernier relevé disponible")),
     "Dépassements de durée": ("gold.v_street", *number(
         sql("Dépassements", "SUM(overstays)::float / NULLIF(SUM(limited_stays), 0)"), ".1%", "des séjours soumis à une limite")),
-    "F1 du modèle en production": ("gold.v_model_production", *number(sql("F1", "MAX(f1)"), ".3f", "classe saturée, période de test")),
+    "F1 du modèle en production": ("gold.v_model_production", *number(sql("F1", "MAX(f1)"), ".3f", "zones saturées, données réelles de nov. 2019")),
     # x = longitude, y = latitude : lisible sans fond de carte ni jeton Mapbox. La vue avec fond de carte est dans Grafana.
     "Carte des zones : occupation des 7 derniers jours": ("gold.v_zone_week", "bubble_v2", {
         "entity": "zone_label", "series": "level", "x": sql("Longitude", "MAX(lon)"), "y": sql("Latitude", "MAX(lat)"),

@@ -1,4 +1,4 @@
-"""Réentraînement quotidien sur Silver : entraînement -> évaluation -> promotion -> prévisions.
+"""Réentraînement quotidien sur les stationnements réels de 2019 : entraînement -> évaluation -> promotion -> prévisions.
 
     python -m parksense.jobs.daily_model train    2026-12-28
     python -m parksense.jobs.daily_model evaluate 2026-12-28
@@ -6,10 +6,12 @@
     python -m parksense.jobs.daily_model forecast
 
 Les variables, les six variantes, les poids et les mesures sont ceux du Membre 2 (features.py, train_archive.py,
-evaluation.py). Ce job n'ajoute que le découpage glissant, la comparaison au modèle en production et le registre.
+evaluation.py), et les exemples viennent de ses archives : janvier-septembre pour apprendre, octobre pour choisir, novembre
+pour tester. Ce job n'ajoute que la comparaison au modèle en production et le registre. Seules les prévisions lisent Silver.
 Chaque étape relit son dossier de campagne : Airflow peut en relancer une seule.
 """
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -27,15 +29,14 @@ from pyspark.sql import functions as F
 
 from parksense import spark as sp
 from parksense.config import (DAILY_EXPERIMENT, DAILY_MODEL_NAME, HORIZON_MINUTES, MODEL_ALIAS, SATURATION_THRESHOLD,
-                              table)
+                              TRAINING_EXAMPLES, table)
 from parksense.evaluation import evaluate
-from parksense.features import FEATURE_COLUMNS, features_from_counts, training_examples, zone_features
+from parksense.features import FEATURE_COLUMNS, features_from_counts, zone_features
 from parksense.indicators import reconcile
 from parksense.jobs.model_registry import load_version, log_pipeline
-from parksense.jobs.prepare_training import compact_examples
 from parksense.jobs.train_archive import add_weights, candidates, model_scores, persistence
 
-SPLITS = {"train": 0.70, "validation": 0.85, "test": 1.0}      # bornes en fraction de la durée disponible
+SPLITS = {"train": "2019-01 à 2019-09", "validation": "2019-10", "test": "2019-11"}
 KEEP_RUNS = 7
 FORECAST_HOURS = 24
 
@@ -56,23 +57,13 @@ def save_report(run: str, report: dict) -> None:
     temp.replace(folder(run) / "report.json")
 
 
-def temporal_split(zones: DataFrame) -> DataFrame:
-    """Entraînement, validation puis test, dans l'ordre du temps. `split` est une clé de la jointure à +30 min :
-    aucune cible ne peut venir de la période suivante."""
-    low, high = zones.select(F.min(F.unix_timestamp("observed_at")), F.max(F.unix_timestamp("observed_at"))).first()
-    if low is None or high - low < 86400:
-        raise ValueError("Il faut au moins une journée d'historique pour entraîner")
-    t = F.unix_timestamp("observed_at")
-    return zones.withColumn("split", F.when(t < low + (high - low) * SPLITS["train"], "train")
-                            .when(t < low + (high - low) * SPLITS["validation"], "validation").otherwise("test"))
-
-
 def assembler() -> VectorAssembler:
     return VectorAssembler(inputCols=FEATURE_COLUMNS, outputCol="features")
 
 
-def examples(spark, run: str, split: str) -> DataFrame:
-    rows = features_from_counts(spark.read.parquet(str(folder(run) / "examples")).filter(F.col("split") == split))
+def examples(spark, split: str) -> DataFrame:
+    """Exemples réels regroupés par jobs/export_examples.py. Un fichier absent est une erreur, jamais un repli sur le simulé."""
+    rows = features_from_counts(spark.read.parquet(TRAINING_EXAMPLES).filter(F.col("split") == split))
     return assembler().transform(rows).select("features", "label", "frequency", "occupancy_rate").cache()
 
 
@@ -81,10 +72,7 @@ def train(spark, run: str) -> None:
     if out.exists():
         shutil.rmtree(out)                       # relance de la même campagne
     out.mkdir(parents=True)
-    # Le rejeu recopie l'historique, décalé de semaines entières : l'inclure mettrait des exemples d'entraînement en test
-    sensors = sp.read(spark, table("silver", "sensors")).filter("source <> 'replay'")
-    compact_examples(training_examples(temporal_split(zone_features(sensors)))).coalesce(4).write.parquet(str(out / "examples"))
-    fit, validation = add_weights(examples(spark, run, "train")), examples(spark, run, "validation")
+    fit, validation = add_weights(examples(spark, "train")), examples(spark, "validation")
     report = {"run": run, "validation": {"persistence": persistence(validation)}}
     best = None
     for name, estimator in candidates():
@@ -116,7 +104,7 @@ def log_metrics(prefix: str, values: dict) -> None:
 
 def evaluate_run(spark, run: str) -> None:
     """Le candidat et le modèle en production sont mesurés sur la même période de test, jamais vue par le candidat."""
-    report, client, test = read_report(run), MlflowClient(), examples(spark, run, "test")
+    report, client, test = read_report(run), MlflowClient(), examples(spark, "test")
     pipeline = PipelineModel.load(str(folder(run) / "pipeline"))
     report["test"] = {"persistence": persistence(test),
                       "candidate": evaluate(model_scores(pipeline.stages[1], test), report["threshold"])}
@@ -129,7 +117,8 @@ def evaluate_run(spark, run: str) -> None:
     with mlflow.start_run(run_name=run, tags={"origin": "airflow"}) as active:
         mlflow.log_params({"selected": report["selected"], "threshold": report["threshold"], "features": FEATURE_COLUMNS,
                            "horizon_minutes": HORIZON_MINUTES, "split": SPLITS,
-                           "silver_version": sp.DeltaTable.forPath(spark, table("silver", "sensors")).history(1).first().version})
+                           "training_data": "melbourne_archive_2019",
+                           "training_sha256": hashlib.sha256(Path(TRAINING_EXAMPLES).read_bytes()).hexdigest()})
         for name, values in report["validation"].items():
             log_metrics(f"validation.{name}", values)
         for name, values in report["test"].items():

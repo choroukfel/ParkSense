@@ -67,4 +67,4 @@ tables:
     street_day: {owner: membre3, description: "Séjours, durées et dépassements par rue et par jour.", upstream: [silver.sensors]}
     fines_zone_hour: {owner: membre3, description: "Amendes par zone, mois et heure. Cellules de moins de 5 amendes masquées.", upstream: [silver.fines]}
     forecast: {owner: membre3, description: "Prévisions à 30 minutes des dernières 24 h, modèle quotidien en production.", upstream: [silver.sensors]}
-    model_run: {owner: membre3, description: "Mesures de chaque réentraînement et décision de promotion.", upstream: [silver.sensors]}
+    model_run: {owner: membre3, description: "Mesures de chaque réentraînement sur les archives réelles de 2019 et décision de promotion.", upstream: [silver.archive_2019_counts]}

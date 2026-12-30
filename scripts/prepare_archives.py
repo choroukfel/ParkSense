@@ -1,28 +1,21 @@
 """Convertit les ZIP de la Ville de Melbourne en Parquet local pour Spark."""
 import shutil
 from pathlib import Path
-from urllib.request import urlopen
 from zipfile import ZipFile
 
 import duckdb
 
+from download_melbourne import ARCHIVES, download
+
 ROOT = Path("data/tmp/melbourne")
-ARCHIVES = {2019: "7pgd-bdf2", 2020: "4n3a-s6rn"}
 
 
-def prepare(db, year, code):
+def prepare(db, year):
     # Chaque code désigne un ZIP officiel. Garder le fichier local permet de refaire la conversion hors ligne.
-    archive = ROOT / f"{code}.zip"
     target = ROOT / f"events_{year}.parquet"
     if target.exists():
         return
-    if not archive.exists():
-        url = f"https://opendatasoft-s3.s3.amazonaws.com/downloads/archive/{code}.zip"
-        # Un téléchargement interrompu reste en .part pour éviter de lire une archive incomplète.
-        part = archive.with_suffix(".part")
-        with urlopen(url, timeout=120) as source, part.open("wb") as dest:
-            shutil.copyfileobj(source, dest, 1024**2)
-        part.replace(archive)
+    archive = download(year, ROOT)
     csv = ROOT / f"events_{year}.csv"
     with ZipFile(archive) as z:
         # Les ZIP contiennent aussi une copie de métadonnées macOS. Un seul vrai CSV est attendu.
@@ -54,5 +47,5 @@ def prepare(db, year, code):
 if __name__ == "__main__":
     ROOT.mkdir(parents=True, exist_ok=True)
     with duckdb.connect(config={"threads": 4, "memory_limit": "3GB"}) as db:
-        for year, code in ARCHIVES.items():
-            prepare(db, year, code)
+        for year in ARCHIVES:
+            prepare(db, year)

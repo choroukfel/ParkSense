@@ -50,8 +50,8 @@ Chacune est nécessaire à la purge ou à l'orchestration.
 
 ## Écarts assumés, à mentionner dans le rapport
 
-- **Le modèle quotidien apprend sur l'historique simulé.** Ses scores montrent que la chaîne fonctionne, pas sa qualité à
-  Melbourne. Tant que l'API reste gelée, les données ne changent pas : le candidat égale la production et n'est pas promu.
+- **Le modèle quotidien apprend sur les archives réelles de 2019, qui ne changent pas.** Le candidat de chaque nuit égale donc
+  la production et n'est pas promu. Ses prévisions s'appliquent à une occupation simulée ou rejouée.
 - **Le scoring en continu porte sur le rejeu de décembre 2019** (Membre 2). Les prévisions de Superset viennent du modèle
   quotidien, calculées après chaque passage du DAG.
 - **Archives de 2019 conservées au-delà de 12 mois** : données ouvertes sans personne identifiable.

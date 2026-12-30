@@ -34,19 +34,21 @@ La nuit commence à 2 h (Casablanca), la purge à 6 h.
 
 | | `parksense-saturation` (Membre 2) | `parksense-saturation-quotidien` (Airflow) |
 |---|---|---|
-| Données | archives réelles de 2019 | Silver : historique simulé, API en direct |
+| Données | archives réelles de 2019 | les mêmes, regroupées dans `data/archive_2019/examples.parquet` |
 | Entraîné | une fois, campagne `riyadh-01` | chaque nuit |
 | Sert à | scoring en continu du rejeu | prévisions des tableaux de bord |
 
 Les variables, les six variantes et les mesures sont les mêmes (code du Membre 2). Les noms sont séparés pour que la
 promotion du modèle quotidien ne change pas le scoring des archives.
 
-- **Découpage** : 70 % entraînement, 15 % validation, 15 % test, dans l'ordre du temps.
+- **Découpage du Membre 2** : janvier à septembre pour apprendre, octobre pour choisir, novembre pour tester.
 - **Seuil d'alerte** : choisi sur la validation, jamais sur le test.
 - **Promotion** : le candidat et le modèle en production sont mesurés sur la même période de test. L'alias `production`
   ne change que si le F1 du candidat est strictement supérieur. Le tout premier modèle est promu d'office.
-- **Rejeu exclu de l'entraînement** : il recopie l'historique, des exemples appris se retrouveraient en test.
-- **Limite** : ces scores portent sur des données simulées. Seuls les résultats du Membre 2 sur 2019 parlent de Melbourne.
+- **Fichier versionné** : 21,3 millions d'exemples réels regroupés, sans téléchargement à faire. Le refaire : voir
+  [ARCHIVES.md](ARCHIVES.md) jusqu'à `prepare_training`, puis `jobs/export_examples.py`.
+- **Limite 1** : l'archive ne change pas, donc chaque nuit redonne le même modèle, qui n'est pas promu une seconde fois.
+- **Limite 2** : les prévisions s'appliquent à l'occupation de Silver, simulée ou rejouée. Le score mesure 2019, pas ces prévisions.
 
 ## Tableaux de bord
 
